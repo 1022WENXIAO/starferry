@@ -23,7 +23,7 @@ ends:[["环线","列车驶出了终站，又回到上一站。空座上多了一
 ]
 export const stats=['学识','洞察','共情','敏捷','力量']
 export const config={level:100,price:35,unlock:10,focus:3,rebate:100,cap:300,rates:[100,50,20,0],extraXp:20,extraCoins:10}
-export const fresh=()=>({xp:0,coins:60,points:0,items:1,open:false,archive:[],custom:null,bonus:[0,0,0,0,0],name:'星旅人',run:null,selected:0})
+export const fresh=()=>({xp:0,coins:60,points:0,items:1,open:false,archive:[],custom:null,bonus:[0,0,0,0,0],name:'放映员 01',task:-1,done:[],run:null,selected:0})
 export const level=p=>1+Math.floor(p.xp/config.level)
 export const values=p=>[5,6,5,4,4].map((n,i)=>n+p.bonus[i])
 export function begin(p,w,id,seed){
@@ -74,6 +74,8 @@ export function ledger(p,day=today()){
   if(p.run&&'tokens' in p.run){delete p.run.tokens;p.run.usage=0}
  }
  const b=p.rewards
+ if(!Array.isArray(p.done))p.done=[]
+ if(!Number.isInteger(p.task)||!worlds[p.task]||p.done.includes(p.task))p.task=-1
  if(!b.daily||day>b.daily.day)b.daily={day,xp:0,hits:{}}
  return b
 }
@@ -93,9 +95,10 @@ export function updatePreview(p,day=today()){
  const discovery=!first&&!b.seen[key]
  const raw=Math.floor((30+15*r.score)*rate/100)+(discovery?config.extraXp:0)
  const xp=Math.min(raw,Math.max(0,config.cap-d.xp))
- const coins=Math.floor((12+8*r.score)*rate/100)+(discovery?config.extraCoins:0)
+ const taskBonus=p.task===r.id&&!p.done.includes(r.id)?15:0
+ const coins=taskBonus+Math.floor((12+8*r.score)*rate/100)+(discovery?config.extraCoins:0)
  const total=b.carry+(r.usage||0)
- return Object.assign(t,{official:true,key,first,discovery,rate,hits,raw,xp,coins,
+ return Object.assign(t,{official:true,key,first,discovery,rate,hits,raw,xp,coins,taskBonus,
   points:Math.floor(total/config.rebate),carry:total%config.rebate,after:d.xp+xp,day:d.day})
 }
 export function settle(p,day=today()){
@@ -103,13 +106,14 @@ export function settle(p,day=today()){
  if(!t)return false
  if(t.official){
   const b=p.rewards
+  if(t.taskBonus){p.done.push(r.id);p.task=-1}
   b.seen[t.key]=true
   b.daily.hits[t.key]=t.hits+1
   b.daily.xp=t.after
   b.carry=t.carry
   p.xp+=t.xp;p.coins+=t.coins;p.points+=t.points
  }
- p.archive.unshift({world:r.w.title,ending:t.name,desc:t.desc,log:r.log,official:t.official,
+ p.archive.unshift({kind:!t.official?'工坊纪念':t.first?'首映纪念':t.discovery?'新结局':'重映纪念',world:r.w.title,ending:t.name,desc:t.desc,log:r.log,official:t.official,
   payout:t.official?{xp:t.xp,coins:t.coins,points:t.points,day:t.day}:null})
  p.archive.length=Math.min(p.archive.length,40);p.run=null;return true
 }

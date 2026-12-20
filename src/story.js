@@ -22,20 +22,20 @@ scenes:[
 ends:[["环线","列车驶出了终站，又回到上一站。空座上多了一只机械猫，等着下一位检修师。"],["一张车票","男孩想起了自己的名字。他把票根折成纸飞机，投进了凌晨的雨里。"],["万家灯火","车门滑开，站台上响起此起彼伏的呼唤。这次，每一声都有回应。"],["重新命名","有人捡回旧名字，有人认真写下新的。另一个你留在车上，替后来的人保管那些未拆的信。"]]}
 ]
 export const stats=['学识','洞察','共情','敏捷','力量']
-export const config={level:100,price:35,unlock:10,focus:3,rebate:100}
+export const config={level:100,price:35,unlock:10,focus:3,rebate:100,cap:300,rates:[100,50,20,0],extraXp:20,extraCoins:10}
 export const fresh=()=>({xp:0,coins:60,points:0,items:1,open:false,archive:[],custom:null,bonus:[0,0,0,0,0],name:'星旅人',run:null,selected:0})
 export const level=p=>1+Math.floor(p.xp/config.level)
 export const values=p=>[5,6,5,4,4].map((n,i)=>n+p.bonus[i])
 export function begin(p,w,id,seed){
  if(p.run)return
  let x=seed>>>0,roll=()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return 1+Math.floor(x/4294967296*6)}
- p.run={id,w:structuredClone(w),step:0,score:0,boost:false,spent:false,rolls:w.scenes.map(()=>[roll(),roll()]),log:[],omen:w.variant[seed%2],result:null,tokens:0}
+ p.run={id,w:structuredClone(w),step:0,score:0,boost:false,spent:false,rolls:w.scenes.map(()=>[roll(),roll()]),log:[],omen:w.variant[seed%2],result:null,usage:0}
 }
 export function check(p,k){
  const r=p.run,a=r.w.scenes[r.step][2+k],stat=a[2],base=values(p)[stat],target=Math.min(10,8+Math.max(0,r.id)+Math.floor(r.step/3)),bonus=r.boost?config.focus:0
  return {stat,base,target,bonus,chance:Math.min(6,Math.max(0,7+base+bonus-target))}
 }
-export function choose(p,k){
+export function choose(p,k,day=today()){
  let r=p.run
  if(!r||r.result||![0,1].includes(k))return
  const scene=r.w.scenes[r.step],a=scene[k+2],c=check(p,k),dice=r.rolls[r.step][k],pass=c.base+c.bonus+dice>=c.target
@@ -47,20 +47,79 @@ export function choose(p,k){
  next[2+k]=lead.slice()
  next[2+k][1]='线索 · '+lead[1]
  }
- r.log.push(entry);r.tokens+=120+20*r.step;r.step++
+ r.log.push(entry);r.step++
  if(r.step===r.w.scenes.length){
- const idx=r.score<=1?0:r.score===2||!pass?1:2+k,official=r.id>=0
+ const idx=r.score<=1?0:r.score===2||!pass?1:2+k
  const [name,desc]=r.w.ends[idx]
- r.result={name,desc,xp:official?30+15*r.score:0,coins:official?12+8*r.score:0,points:official?Math.floor(r.tokens/config.rebate):0}
+ r.result={name,desc}
+   updatePreview(p,day)
  }
  return entry
 }
-export function settle(p){
- const r=p.run,t=r?.result
+// Only committed endings count. The 40-entry journal can roll over independently.
+export function today(now=new Date()){
+ return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-')
+}
+export function ledger(p,day=today()){
+ if(!p.rewards){
+  const seen={}
+  for(const a of p.archive){
+   if(!a.official)continue
+   const i=worlds.findIndex(w=>w.title===a.world)
+   const j=worlds[i]?.ends.findIndex(e=>e[0]===a.ending)
+   if(j>=0)seen[i+'-'+j]=true
+  }
+  p.rewards={seen,carry:0}
+  // Earlier builds used fictional token counts, including in pending runs.
+  if(p.run&&'tokens' in p.run){delete p.run.tokens;p.run.usage=0}
+ }
+ const b=p.rewards
+ if(!b.daily||day>b.daily.day)b.daily={day,xp:0,hits:{}}
+ return b
+}
+export function discovered(p,id){
+ const b=ledger(p)
+ return worlds[id].ends.filter((_,j)=>b.seen[id+'-'+j]).length
+}
+export const cleared=p=>worlds.filter((_,i)=>discovered(p,i)>0).length
+export function updatePreview(p,day=today()){
+ const r=p.run,t=r?.result,b=ledger(p,day)
+ if(!t)return
+ const idx=worlds[r.id]?.ends.findIndex(e=>e[0]===t.name)
+ if(!(idx>=0))return Object.assign(t,{xp:0,coins:0,points:0,official:false})
+ const key=r.id+'-'+idx,d=b.daily,hits=d.hits[key]||0
+ const rate=config.rates[Math.min(hits,config.rates.length-1)]
+ const first=!worlds[r.id].ends.some((_,j)=>b.seen[r.id+'-'+j])
+ const discovery=!first&&!b.seen[key]
+ const raw=Math.floor((30+15*r.score)*rate/100)+(discovery?config.extraXp:0)
+ const xp=Math.min(raw,Math.max(0,config.cap-d.xp))
+ const coins=Math.floor((12+8*r.score)*rate/100)+(discovery?config.extraCoins:0)
+ const total=b.carry+(r.usage||0)
+ return Object.assign(t,{official:true,key,first,discovery,rate,hits,raw,xp,coins,
+  points:Math.floor(total/config.rebate),carry:total%config.rebate,after:d.xp+xp,day:d.day})
+}
+export function settle(p,day=today()){
+ const r=p.run,t=updatePreview(p,day)
  if(!t)return false
- p.xp+=t.xp;p.coins+=t.coins;p.points+=t.points
- p.archive.unshift({world:r.w.title,ending:t.name,desc:t.desc,log:r.log,official:r.id>=0})
+ if(t.official){
+  const b=p.rewards
+  b.seen[t.key]=true
+  b.daily.hits[t.key]=t.hits+1
+  b.daily.xp=t.after
+  b.carry=t.carry
+  p.xp+=t.xp;p.coins+=t.coins;p.points+=t.points
+ }
+ p.archive.unshift({world:r.w.title,ending:t.name,desc:t.desc,log:r.log,official:t.official,
+  payout:t.official?{xp:t.xp,coins:t.coins,points:t.points,day:t.day}:null})
  p.archive.length=Math.min(p.archive.length,40);p.run=null;return true
+}
+export function unlock(p){
+ if(p.open)return false
+ if(cleared(p)<2){
+  if(p.points<config.unlock)return false
+  p.points-=config.unlock
+ }
+ p.open=true;return true
 }
 export function buy(p){
  if(p.coins<config.price)return false

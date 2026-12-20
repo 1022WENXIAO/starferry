@@ -31,17 +31,17 @@ export function begin(p,w,id,seed){
  let x=seed>>>0,roll=()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return 1+Math.floor(x/4294967296*6)}
  p.run={id,w:structuredClone(w),step:0,score:0,boost:false,spent:false,rolls:w.scenes.map(()=>[roll(),roll()]),log:[],omen:w.variant[seed%2],result:null,usage:0}
 }
-export function check(p,k){
- const r=p.run,a=r.w.scenes[r.step][2+k],stat=a[2],base=values(p)[stat],target=Math.min(10,8+Math.max(0,r.id)+Math.floor(r.step/3)),bonus=r.boost?config.focus:0
- return {stat,base,target,bonus,chance:Math.min(6,Math.max(0,7+base+bonus-target))}
+export function check(p,k,skill){
+ const r=p.run,a=r.w.scenes[r.step][2+k],stat=skill??a[2],base=values(p)[stat],target=Math.min(10,8+Math.max(0,r.id)+Math.floor(r.step/3)),bonus=r.boost?config.focus:0,clue=Number(!!r.found?.[r.step]?.some(x=>x.route===k))
+ return {stat,base,target,bonus,clue,chance:Math.min(6,Math.max(0,7+base+bonus+clue-target))}
 }
-export function choose(p,k,day=today()){
+export function choose(p,k,day=today(),free=null){
  let r=p.run
  if(!r||r.result||![0,1].includes(k))return
- const scene=r.w.scenes[r.step],a=scene[k+2],c=check(p,k),dice=r.rolls[r.step][k],pass=c.base+c.bonus+dice>=c.target
+ const scene=r.w.scenes[r.step],a=scene[k+2],c=check(p,k,free?.skill),dice=r.rolls[r.step][k],pass=c.base+c.bonus+c.clue+dice>=c.target
  if(pass)r.score++
  if(r.boost){p.items--;r.spent=true;r.boost=false}
- const entry={title:scene[0],text:scene[1],act:a[0],feedback:a[pass?3:4],pass,dice,...c}
+ const entry={title:scene[0],text:scene[1],act:free?.text||a[0],free:!!free,goal:a[1],finds:r.found?.[r.step]?.map(x=>x.name)||[],feedback:free?(pass?free.win:free.loss):a[pass?3:4],pass,dice,...c}
  if(r.id>=0&&pass&&r.step<2){
  const next=r.w.scenes[r.step+1],lead=leads[r.id][r.step*2+k]
  next[2+k]=lead.slice()
@@ -108,12 +108,16 @@ export function settle(p,day=today()){
   const b=p.rewards
   if(t.taskBonus){p.done.push(r.id);p.task=-1}
   b.seen[t.key]=true
+  if(r.log.length===4&&r.log.every(e=>e.finds?.length)){
+   p.postcards??={}
+   p.postcards[r.id]=true
+  }
   b.daily.hits[t.key]=t.hits+1
   b.daily.xp=t.after
   b.carry=t.carry
   p.xp+=t.xp;p.coins+=t.coins;p.points+=t.points
  }
- p.archive.unshift({kind:!t.official?'工坊纪念':t.first?'首映纪念':t.discovery?'新结局':'重映纪念',world:r.w.title,ending:t.name,desc:t.desc,log:r.log,official:t.official,
+ p.archive.unshift({postcard:!!t.official&&r.log.length===4&&r.log.every(e=>e.finds?.length),kind:!t.official?'工坊纪念':t.first?'首映纪念':t.discovery?'新结局':'重映纪念',world:r.w.title,ending:t.name,desc:t.desc,log:r.log,official:t.official,
   payout:t.official?{xp:t.xp,coins:t.coins,points:t.points,day:t.day}:null})
  p.archive.length=Math.min(p.archive.length,40);p.run=null;return true
 }

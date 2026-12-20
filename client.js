@@ -1,7 +1,7 @@
-import {fresh,worlds,stats,config,level,values,begin,check,choose,settle,buy,ledger,cleared,discovered,updatePreview,unlock,today} from './src/story.js?v=6'
+import {fresh,worlds,stats,config,level,values,begin,check,choose,settle,buy,ledger,cleared,discovered,updatePreview,unlock,today} from './src/story.js?v=7'
 import {icon as I} from './src/icons.js'
-import {sound,muted} from './src/music.js'
-import {project,note} from './src/projector.js'
+import {sound,muted,ambience} from './src/music.js?v=7'
+import {project,note} from './src/projector.js?v=7'
 const $=s=>document.querySelector(s), view=$('#view'),overlay=$('#overlay'),key='starferry-01'
 let p=fresh(),panel='',timer,local=true,busy=false,draft=null,tab=0,live=false,useAI=false
 try{p=JSON.parse(localStorage.getItem(key))||p}catch{local=false}
@@ -87,15 +87,143 @@ root.style.setProperty('--space','url('+artFiles[0]+')')
 root.style.setProperty('--posters','url('+artFiles[1]+')')
 const tint=i=>'--ink:'+theme[i]+';--pos:'+i*50+'%;',side=i=>'<span class="slice" style="'+tint(i)+'"></span>'
 const print=(i,label,live=false)=>'<span class="impact '+(live?'inked':'')+'" style="'+tint(i)+'">'+passage(i)+'<b>'+label+'</b></span>'
+const stamps=[['晨雾未散','海上来信','全员归航','相拥一刻'],['灯尽长安','三日之约','金印归位','人间上元'],['无尽环线','纸翼乘风','万家灯火','重新命名']]
 const tag=t=>!t.official?'工坊纪念':t.first?'首映纪念':t.discovery?'新结局':'重映纪念'
 const orbit='<svg class="orbit" viewBox="0 0 400 88" aria-hidden="true"><path d="M6 86Q140 -7 395 44M30 77Q185 -20 388 46"/><g fill="#ffe6ad"><path d="M200 2l4 13 12 4-12 3-4 15-4-15-12-3 12-4Z"/><circle cx="200" cy="19" r="11" fill="none"/><circle cx="116" cy="33" r="2.7"/><circle cx="277" cy="23" r="2.8"/><path d="M45 46l2 9 8 3-8 2-2 9-2-9-9-2 9-3ZM360 27l2 9 9 2-9 2-2 9-2-9-9-2 9-2Z"/></g></svg>'
+import {reels,frames,sceneStyle,keepsake} from './src/cinema.js?v=7'
+frames.forEach((src,i)=>root.style.setProperty('--reel'+i,'url('+src+')'))
+let ticketId=0,packed=false,prop=-1
+const face=(i,smile)=>'<span class="portrait" style="--face:'+i*50+'% '+(smile?'100':'0')+'%"></span>'
+const findings=r=>r.found?.[r.step]||[]
+const letterReady=r=>r.id>=0&&r.log.length===4&&r.log.every(e=>e.finds?.length)
+function deskItems(){
+ return btn('tea','<i></i><i></i>','hotspot tea','喝一口茶，切换晨昏')+
+ btn('keys','','hotspot keys','敲一下键盘，打开任务中心')+
+ '<div class="tokens">'+reels.map((x,i)=>discovered(p,i)?btn('gift'+i,keepsake(i)+(p.postcards?.[i]?'<small>✦</small>':''),'curio',x.object+' · 查看纪念物'):'').join('')+'</div>'
+}
+function souvenir(i){
+ const x=reels[i],n=p.archive.findIndex(h=>indexOfEntry(h)===i),has=p.postcards?.[i]
+ modal('gift',x.object,'<div class="postcard" style="'+sceneStyle(i,3)+'">'+print(i,has?'亲笔来信':'放映纪念')+'</div><div class="letter">'+(has?face(i,true):keepsake(i))+'<div><b>'+worlds[i].title+'　·　'+(has?x.name+' 来信':'纪念物')+'</b><p>'+(has?x.letter:'在同一场放映中，每幕至少调查一处，就能收到'+x.name+'的信。')+'</p></div></div>'+(n>=0?btn('memory'+n,'翻看最近的票根','primary'):btn('archive','打开票根册','primary')))
+}
+function ticket(i){
+ if(p.run)return
+ if(mode!=='hall')hall()
+ ticketId=i;p.selected=i;save();focusOn(i)
+ const w=worlds[i],x=reels[i]
+ packed=!!p.items
+ const bonus=p.done.includes(i)?'任务已完成':p.task===i?'已接任务 · 技巧值 +15':''
+ const preview=new Image();preview.src=frames[i]
+ sheet('ticket','入场券','<div class="admit" style="'+tint(i)+'"><div class="coverArt">'+side(i)+print(i,'第 0'+(i+1)+' 厅')+'</div><div class="ticketInfo"><small>STARFERRY　/　'+w.tag+'　·　约 3 分钟</small><h3>'+w.title+'</h3><p>'+x.intro+'</p>'+row('你的身份',w.role)+row('推荐属性',x.suggest)+row('已收集结局',discovered(p,i)+' / 4')+
+ (bonus?'<b class="taskMark">'+bonus+'</b>':btn('reserve',p.task<0?'＋ 接取任务　技巧值 +15':'改接此任务　技巧值 +15','taskMark'))+
+ btn('pack','','pack')+btn('admit',icon('vr')+'戴上头显　检票入场','cta')+'</div></div>')
+ updatePack()
+}
+function updatePack(){
+ const b=$('#btn-pack')
+ b.disabled=!p.items;b.setAttribute('aria-pressed',String(packed))
+ b.innerHTML=I('compass')+'星轨罗盘 × '+p.items+'<b>'+(packed?'✓ 携带 1 枚':p.items?'空手入场':'暂无库存')+'</b>'
+ b.title='带入后自行选择使用时机，未用不扣'
+}
+async function admit(){
+ if(panel!=='ticket'||busy)return
+ busy=true
+ $('.coverArt').insertAdjacentHTML('beforeend',print(ticketId,'检票通过',true))
+ note(165,.14,.15,.16,51);note(415,.29,.05,.23)
+ await new Promise(ok=>setTimeout(ok,matchMedia('(prefers-reduced-motion: reduce)').matches?80:660))
+ busy=false
+ return travel(ticketId)
+}
+function inspect(j){
+ const r=p.run,point=reels[r.id]?.acts[r.step]?.[j]
+ if(!point)return
+ const [,,name,,route]=point
+ r.found??={};r.found[r.step]??=[]
+ if(!findings(r).some(x=>x.name===name))findings(r).push({name,route})
+ prop=prop===j?-1:j
+ note([659,784,988][j],.52,.035);render()
+}
+function dialogue(r){
+ const n=r.step,i=r.id,x=reels[i],s=r.w.scenes[n],last=r.log.at(-1),points=x.acts[n],found=findings(r),point=points[prop]
+ const spots=points.map(([u,v,name],j)=>{
+  const read=found.some(o=>o.name===name)
+  return '<div class="spot" style="left:'+u+'%;top:'+v+'%">'+btn('spot'+j,'<i>'+(read?'✓':'✦')+'</i><span>'+name+'</span>',(read?'read ':'')+(j===prop?'chosen':''),'调查'+name)+'</div>'
+ }).join('')
+ const opts=[0,1].map(k=>{
+  const c=check(p,k),a=s[2+k]
+  return btn('act'+k,'<b>'+String.fromCharCode(65+k)+'</b><span>'+(a[1].startsWith('线索')?'✦ ':'')+esc(a[0])+'</span><em>'+stats[c.stat]+(c.clue?' +1':'')+' · '+Math.round(c.chance*100/6)+'%</em>','ivory choice')
+ }).join('')
+ const back=point?btn('text','返回剧情　›','goBack'):''
+ const talking=point?'<b>'+point[2]+'</b>　'+point[3]:'<b>'+x.name+'</b>　「'+x.lines[n][last?.pass?1:0]+'」'
+ const info=point?'已找到线索　·　行动 '+(point[4]?'B':'A')+' 检定 +1':last?btn('roll',(last.pass?'成功':'未通过')+' ›','checkResult')+esc(last.feedback):'目标　'+esc(r.w.goal)
+ view.innerHTML='<section class="stage world'+i+'" style="'+tint(i)+'"><div class="setting" style="'+sceneStyle(i,n)+'"></div><div class="atmos"></div><div class="bar">'+btn('leave',icon('back')+'退出放映','back')+'<div class="sceneTitle">'+r.w.title+'　·　'+pad(n+1)+' / 04</div>'+toolsBar()+'</div>'+spots+
+ '<div class="script"><div class="talk"><div class="line"><h2>'+s[0]+'</h2>'+btn('clues',I('book')+'调查 '+found.length+'/'+points.length,'rules')+'</div><p>'+(!n?r.omen:'')+s[1]+'</p><div class="line actor">'+(point?passage(i):face(i,last?.pass))+'<span>'+talking+'</span>'+back+'</div><div class="outcome">'+info+'</div></div>'+
+ '<div class="actions"><div class="choices">'+opts+btn('free','<b>C</b><span>自由行动</span><em>'+I('pen')+(useAI&&live?'AI 主持':'写下你的做法')+'</em>','ivory free')+'</div><div class="line">'+
+ (r.packed===false?'<span class="rules">未带罗盘</span>':btn('boost',I('compass')+(r.spent?'已使用':r.boost?'罗盘 +3 ✓':'罗盘 × '+Math.min(1,p.items)),'boost '+(r.boost?'active':'')))+
+ btn('rules','成功 '+r.score+' / 4 · 目标 '+check(p,0).target+I('info'),'rules','检定规则')+'</div></div></div></section>'
+}
+function clueBook(){
+ const r=p.run,points=reels[r.id].acts[r.step]
+ modal('clues','本幕调查',points.map(([,,name,desc,k],j)=>btn('read'+j,'<span>'+name+'</span><b>'+(findings(r).some(x=>x.name===name)?'已调查':'查看')+'　›</b>','entry')).join('')+row('有发现的幕数',Object.keys(r.found||{}).length+' / 4')+'<p>每幕调查一处可收集角色来信。同一路线的线索加成上限为 1。</p>')
+}
+function freeAction(){
+ const r=p.run,s=r.w.scenes[r.step]
+ modal('free','自由行动','<div class="compose"><label>你想怎么做？<textarea id="idea" maxlength="60" placeholder="'+['试着哼一段码头的歌，让她认出我','请乐师用琴声告诉我方位','让机械猫替我保管一张车票'][r.id]+'"></textarea></label><label>行动目的<select id="route">'+s.slice(2,4).map((a,k)=>'<option value="'+k+'">'+(k?'B':'A')+'　'+esc(a[1].replace('线索 · ',''))+'</option>').join('')+'</select></label><label>使用属性<select id="skill">'+stats.map((x,k)=>'<option value="'+k+'">'+x+'　'+values(p)[k]+'</option>').join('')+'</select></label><div class="line"><small>'+(useAI&&live?'本次行动会发送给已配置的 AI 主持':'离线演绎 · 按所选目的推进')+'</small><b id="chance"></b></div>'+btn('sendIdea','执行行动','primary')+'</div>')
+ const update=()=>{
+  const c=check(p,+$('#route').value,+$('#skill').value)
+  $('#chance').textContent='成功率 '+Math.round(100*c.chance/6)+'%'
+  $('#btn-sendIdea').disabled=!$('#idea').value.trim()
+ }
+ const suggest=()=>{
+  const k=[/推算|计算|解读|翻译|密码|分析|推理|研究|回忆/,/观察|查看|检查|寻找|辨认|听|找|看|调查/,/说|问|安慰|哼|歌|喊|唱|劝|抱|沟通|聊|陪/,/跑|追|跳|冲|躲|翻|溜|潜/,/撞|砸|扛|撬|搬|拉|推|踢|击/].findIndex(re=>re.test($('#idea').value))
+  $('#skill').value=k<0?s[2+Number($('#route').value)][2]:k;update()
+ }
+ let manual=false
+ $('#route').onchange=$('#idea').oninput=()=>manual?update():suggest()
+ $('#skill').onchange=()=>{manual=true;update()};suggest()
+ if(matchMedia('(pointer:fine)').matches)$('#idea').focus()
+}
+function sendIdea(){
+ const text=$('#idea').value.trim(),skill=+$('#skill').value,k=+$('#route').value
+ if(!text||!stats[skill]||![0,1].includes(k))return
+ const r=p.run,a=r.w.scenes[r.step][k+2]
+ const bySkill=['你想通了关键的一环。','你注意到一处微小的变化。','你的心意得到了回应。','时机恰到好处。','你稳住了局面。'][skill]
+ const echo=[
+  [/哼|歌|唱|琴声|奏乐/,['旋律越过海浪，船上的灯跟着节拍亮起。','两根琴弦同时颤了一下，有人听懂了。','那段调子从广播里传了回来，带着熟悉的童声。']],
+  [/安慰|抱住|鼓励|陪伴/,['她不再发抖，伸出手指向岸边。','身旁的人松开紧攥的手，掌心留着一枚印痕。','他悄悄把藏在袖口的票交到你手中。']],
+  [/照亮|灯光|打灯|闪光/,['光束落在海面，一条隐约的航道浮了出来。','灯影替你勾出了那道藏在暗处的人影。','微光穿透车窗，几个失落的名字慢慢显现。']]
+ ].find(([re])=>re.test(text))
+ const win=echo?echo[1][r.id]:bySkill+a[3]
+ const loss=['还有一个细节没有对上。','线索一闪而过。','回应比预想的微弱。','只差半步。','力气用尽了。'][skill]+(echo?['海上的雾又厚了一层。','一队禁军挡住了去路。','广播声盖过了一切。'][r.id]:a[4])
+ close();return act(k,{text,skill,win,loss})
+}
+async function exportTicket(){
+ const h=p.archive[leaf],i=indexOfEntry(h)
+ if(i<0)return
+ try{
+ const pic=new Image();pic.src=frames[i];await pic.decode()
+ const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=962
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle='#fff5df';ctx.fillRect(0,0,1200,962)
+ ctx.drawImage(pic,pic.width/2+3,pic.height/2+3,pic.width/2-6,pic.height/2-6,25,25,1150,646)
+ ctx.strokeStyle='#bb8755';ctx.lineWidth=2;ctx.strokeRect(14,14,1172,934)
+ ctx.setLineDash([7,9]);ctx.beginPath();ctx.moveTo(895,672);ctx.lineTo(895,949);ctx.stroke();ctx.setLineDash([])
+ ctx.fillStyle=theme[i];ctx.font='32px Georgia, SimSun';ctx.fillText('星 海 渡 口     /     S T A R F E R R Y     •     Nº 0'+(i+1),62,736)
+ ctx.font='bold 68px SimSun, serif';ctx.fillText(h.ending,55,830)
+ ctx.font='32px SimSun, serif';ctx.fillText(h.world+'　·　'+worlds[i].role+'　　'+(h.payout?.day||''),62,903)
+ ctx.translate(1038,811);ctx.rotate(-.22);ctx.strokeStyle=theme[i];ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,108,0,7);ctx.stroke()
+ ctx.setLineDash([3,6]);ctx.beginPath();ctx.arc(0,0,96,0,7);ctx.stroke();ctx.textAlign='center';ctx.font='bold 33px SimSun';ctx.fillText(h.postcard?'拾光留影':h.kind||'放映纪念',0,18,175);ctx.font='23px Georgia';ctx.fillText('✦  ✦  ✦',0,-32);ctx.fillText('C I N E M A',0,60)
+ const link=document.createElement('a');link.download='星海渡口-'+h.world+'-'+h.ending+'.png'
+ link.href=canvas.toDataURL('image/png');link.click();toast('已生成票根，若无法下载可截屏保存')
+ }catch{toast('当前环境无法导出，请截屏保存票根')}
+}
+
 function home(){
  mode='desk';focusDoor=-1
  const tab=(i,id,title,key)=>btn(id,'<span class="pin"><i>'+icon(key)+'</i></span>'+title+'<span class="mini" style="'+tint(i)+'"></span>'+(i===0?'<span class="bookmark">'+icon('next')+'</span>':''),'ticket')
- screenArea.innerHTML='<section class="desk" style="--ink:'+theme[0]+'">'+bg(0)+'<div class="bar"><div class="row balances">'+btn('identity','<i></i>'+esc(p.name)+' <span class="sep"></span><b>Lv. '+level(p)+'</b>','row status','角色档案')+btn('wallet',I('gem')+p.coins,'back','技巧值')+btn('points',I('coin')+p.points,'back','奉献点')+'</div>'+toolsBar()+'</div>'+
+ screenArea.innerHTML='<section class="desk '+((p.sun??(new Date().getHours()>=6&&new Date().getHours()<18))?'dawn':'')+'" style="--ink:'+theme[0]+'">'+bg(0)+deskItems()+'<div class="bar"><div class="row balances">'+btn('identity','<i></i>'+esc(p.name)+' <span class="sep"></span><b>Lv. '+level(p)+'</b>','row status','角色档案')+btn('wallet',I('gem')+p.coins,'back','技巧值')+btn('points',I('coin')+p.points,'back','奉献点')+'</div>'+toolsBar()+'</div>'+
  '<div class="logo">'+orbit+'<h1>星海渡口</h1><div class="eng">STARFERRY</div></div>'+
- '<div class="menu">'+tab(0,'hall','官方剧本','film')+tab(1,'tasks','任务中心','task')+'</div>'+
- btn('archive','<span class="link">'+icon('history')+'票根册　'+cleared(p)+'/3</span>','hotspot archive','票根册')+btn('portal','','hotspot portal','打开影院')+btn('headset','<span class="link">'+icon('vr')+'戴上头显</span>','hotspot headset','戴上头显')+btn('enter','','hotspot enter','进入影院')+'</section>'
+ '<div class="menu">'+tab(0,'hall','官方剧本','film')+tab(1,'tasks',p.task>=0?'任务中心 · 1':'任务中心','task')+'</div>'+
+ btn('archive','<span class="link">'+icon('history')+'票根册　'+cleared(p)+'/3</span>','hotspot archive','票根册')+btn('portal','','hotspot portal','打开影院')+btn('headset','<span class="link">'+icon('vr')+'星幕影院</span>','hotspot headset','打开星幕影院')+btn('enter','','hotspot enter','进入影院')+'</section>'
 }
 function sky(){
  let sky='<svg class="sky" viewBox="0 0 1600 900" aria-hidden="true"><g opacity=".65" stroke="#f8d49a"><path d="M-80 435Q155 94 640 78M-50 430Q200 70 640 87M1680 435Q1445 94 960 78M1650 430Q1400 70 960 87"/><ellipse cx="800" cy="775" rx="850" ry="62"/><ellipse cx="800" cy="775" rx="880" ry="51" transform="rotate(-3 800 775)"/></g><g fill="#ffebc4" stroke="none">'
@@ -107,17 +235,17 @@ function sky(){
 function hall(){
  mode='hall';focusDoor=-1
  screenArea.innerHTML='<section class="theater">'+sky()+'<div class="bar">'+btn('home',icon('back')+'系统大厅','back')+toolsBar()+'</div><div class="heading"><h2>官方剧本</h2><div class="eng">星幕影院</div></div>'+
- worlds.map((w,i)=>'<button class="door" id="btn-film'+i+'" data-a="film'+i+'" style="'+tint(i)+'left:'+(10.15+28*i)+'%;--delay:'+i*.14+'s" aria-label="进入'+w.title+'"><span class="pass"><span class="arch"><span class="poster"></span>'+(discovered(p,i)?print(i,'已放映'):'')+'<span class="mark">'+w.role+'　·　进入剧本 →</span></span><span class="film"><span class="stub">'+passage(i)+'<em>Nº 0'+(i+1)+'</em></span><span><strong>'+w.title+'</strong><small>'+w.tag+'　|　3 分钟</small></span></span></span>'+(p.task===i?'<span class="bookmark">已接任务</span>':'')+'</button>').join('')+
- '<div class="whisper" role="status"></div><div class="row note">'+icon('vr')+'选择一扇门，进入剧本</div></section>'
+ worlds.map((w,i)=>'<button class="door" id="btn-film'+i+'" data-a="film'+i+'" style="'+tint(i)+'left:'+(10.15+28*i)+'%;--delay:'+i*.14+'s" aria-label="查看入场券 '+w.title+'"><span class="pass"><span class="arch"><span class="poster"></span><span class="drift d'+i+'"></span>'+(discovered(p,i)?print(i,'已放映'):'')+'<span class="mark">'+w.role+'　·　查看入场券 →</span></span><span class="film"><span class="stub">'+passage(i)+'<em>Nº 0'+(i+1)+'</em></span><span><strong>'+w.title+'</strong><small>'+w.tag+'　|　3 分钟</small></span></span></span>'+(p.task===i?'<span class="bookmark">已接任务</span>':'')+'</button>').join('')+
+ '<div class="whisper" role="status"></div><div class="row note">'+icon('vr')+'选择一扇门，领取入场券</div></section>'
 }
 function indexOfEntry(e){return e.official?worlds.findIndex(w=>w.title===e.world):-1}
 function album(){
  let icons=worlds.map((w,i)=>discovered(p,i)?print(i,w.title):'<span class="impact blank">'+passage(i)+'<b>'+w.title+'</b></span>').join('')
- return '<div class="stats"><span>等级　Lv. '+level(p)+'</span><span>经验　'+p.xp+'</span><span>技巧值　'+p.coins+'</span><span>已集章　'+cleared(p)+' / 3</span></div><div class="album">'+icons+'</div>'+fold('结局图鉴与下次奖励',collection())+(p.archive.length?'<div class="jobs">'+p.archive.map((e,j)=>{let i=indexOfEntry(e),label=e.official?(e.kind||'放映纪念'):'工坊纪念';if(i<0)i=2;return '<button class="reel" id="btn-memory'+j+'" data-a="memory'+j+'" style="'+tint(i)+'">'+side(i)+'<b>'+esc(e.ending)+'</b><span>'+esc(e.world)+' · '+esc(label)+'</span><span class="next">回看　›</span></button>'}).join('')+'</div>':'<p>完成剧本，在这里收藏三枚世界印章。</p>'+btn('portalFromAlbum','前往影院　→','cta'))
+ return '<div class="stats"><span>等级　Lv. '+level(p)+'</span><span>经验　'+p.xp+'</span><span>技巧值　'+p.coins+'</span><span>已集章　'+cleared(p)+' / 3</span></div><div class="album">'+icons+'</div>'+fold('结局图鉴与下次奖励',collection())+(p.archive.length?'<div class="jobs">'+p.archive.map((e,j)=>{let i=indexOfEntry(e),label=e.postcard?'✦ 角色来信':e.official?(e.kind||'放映纪念'):'工坊纪念';if(i<0)i=2;return '<button class="reel" id="btn-memory'+j+'" data-a="memory'+j+'" style="'+tint(i)+'">'+side(i)+'<b>'+esc(e.ending)+'</b><span>'+esc(e.world)+' · '+esc(label)+'</span><span class="next">回看　›</span></button>'}).join('')+'</div>':'<p>完成剧本，在这里收藏三枚世界印章。</p>'+btn('portalFromAlbum','前往影院　→','cta'))
 }
 
 function sheet(a,title,body){
- view.inert=true;panel=a
+ view.inert=true;panel=a;$('#notice').classList.remove('show')
  overlay.innerHTML='<div class="veil"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+title+'">'+button('close',icon('close'),'circle','关闭')+'<h2>'+title+'</h2>'+body+'</div></div>'
  $('.sheet button').focus({preventScroll:true})
 }
@@ -154,6 +282,7 @@ function gallery(){
   const i=p.run?(p.run.id<0?p.run.w.bg:p.run.id):null
   overlay.innerHTML=button('unhide','<span>轻触画面返回</span>','returnArt','返回游戏')
   $('.returnArt').style.backgroundImage=i==null?'url("'+artFiles[mode==='hall'?1:0]+'")':art(i)
+  if(p.run?.id>=0)$('.returnArt').style.cssText=sceneStyle(i,Math.min(3,p.run.step))
   $('.returnArt').focus({preventScroll:true})
  }else{view.inert=false;overlay.innerHTML=''}
 }
@@ -167,6 +296,7 @@ function play(){
  mode='play'
  const r=p.run,w=r.w,t=r.result,last=r.log.at(-1),s=w.scenes[r.step],i=r.id<0?w.bg:r.id
  let content=''
+ if(!t&&r.id>=0)return dialogue(r)
  if(!t){
  const choices=[0,1].map(k=>{let c=check(p,k);return btn('act'+k,esc(s[2+k][0])+'<em>'+stats[c.stat]+' · '+Math.round(100*c.chance/6)+'%</em>','ivory choice')}).join('')
  const hint=last?btn('roll',(last.pass?'成功':'未通过')+' ›','checkResult','上次检定')+' '+esc(last.feedback):'目标　'+esc(w.goal)
@@ -176,17 +306,18 @@ function play(){
  }else{
  const pay=t.official?'<div class="payout"><span>经验 <b>+'+t.xp+'</b></span><span>技巧值 <b>+'+(t.coins-t.taskBonus)+'</b></span>'+(t.taskBonus?'<span>任务技巧值 <b>+15</b></span>':'')+(t.points?'<span>奉献点 <b>+'+t.points+'</b></span>':'')+'</div>':''
  const info=!t.official?'工坊故事仅收录票根':t.after===config.cap?'已达今日经验上限':!t.rate?'今日基础奖励已领满':t.rate<100?'同日同结局 · 基础奖励 '+t.rate+'%':level(p)<1+Math.floor((p.xp+t.xp)/config.level)?'升级 · 新增属性点':t.discovery?'已含新结局奖励':'今日经验 '+t.after+' / '+config.cap
- content='<div class="row">终幕　·　成功 '+r.score+' / 4</div><h2>'+esc(t.name)+'</h2>'+print(i,tag(t),true)+'<p>'+esc(t.desc)+'</p>'+pay+'<div class="line">'+info+(t.official?btn('receipt','奖励明细 ›','rules'):'')+'</div>'+btn('claim',(t.xp||t.coins||t.points?'领取奖励，':'')+'收好票根　'+icon('next'),'cta')
+ content='<div class="row">'+tag(t)+'　·　成功 '+r.score+' / 4　'+(last?btn('roll','末幕判定 ›','rules'):'')+'</div><h2>'+esc(t.name)+'</h2>'+print(i,t.official?stamps[i][Number(t.key.at(-1))]:tag(t),true)+(t.official?'<div class="farewell">'+face(i,r.score>=3&&last?.pass)+'<span>'+reels[i].lines[4][r.score>=3&&last?.pass?1:0]+'</span></div>':'')+'<p>'+esc(t.desc)+'</p>'+(t.official&&(t.first||letterReady(r))?'<div class="collectNote">✦　'+[t.first?reels[i].object+' 已收集':'',letterReady(r)?reels[i].name+'的来信':''].filter(Boolean).join('　·　')+'</div>':'')+pay+'<div class="line">'+info+(t.official?btn('receipt','奖励明细 ›','rules'):'')+'</div>'+btn('claim',(t.xp||t.coins||t.points?'领取奖励，':'')+'收好票根　'+icon('next'),'cta')
  note(160,.14,.14,.34,54);note(360,.075,.054,.38,150)
  }
  view.innerHTML='<section class="play">'+bg(0)+'<div class="bar">'+(t?'<span></span>':btn('leave',icon('back')+'退出放映','back'))+toolsBar()+'</div><div class="heading"><h2>'+esc(w.title)+'</h2></div><div class="book story" style="'+tint(i)+'"><div class="leaf">'+side(i)+'<div class="caption"><span>'+(r.id<0?'工坊':'Nº 0'+(i+1))+'　·　'+esc(w.role)+'</span></div></div><div class="page '+(t?'result':'')+'">'+content+'</div></div></section>'
+ if(t?.official){const pic=document.createElement('div');pic.className='setting backdrop';pic.style.cssText=sceneStyle(i,3);$('.play').prepend(pic)}
 }
 function modal(a,title,body,wide=false){
  view.inert=true;$('#notice').classList.remove('show')
  panel=a;overlay.innerHTML=`<div class="veil"><section role="dialog" data-panel="${a}" aria-modal="true" aria-label="${title}" class="modal ${wide?'wide':''}"><div class="line"><h2>${I('star')} ${title}</h2>${tool('close','close','关闭')}</div><div class="inside">${body}</div></section></div>`
 }
-const close=()=>{view.inert=false;overlay.innerHTML='';panel=''}
-const historyList=log=>log.length?log.map((e,i)=>`<div class="record"><h4>${pad(i+1)}　${esc(e.title)}</h4><p>${esc(e.text)}</p><b>${esc(e.act)}　·　${e.pass?'成功':'未通过'}</b><p>${esc(e.feedback)}</p><small>${stats[e.stat]} ${e.base}${e.bonus?' + 罗盘 '+e.bonus:''} + 骰点 ${e.dice} ${e.pass?'≥':'＜'} ${e.target}</small></div>`).join(''):'还没做出第一次选择。'
+const close=()=>{if(panel==='ticket')focusOn(-1);view.inert=false;overlay.innerHTML='';panel=''}
+const historyList=log=>log.length?log.map((e,i)=>`<div class="record"><h4>${pad(i+1)}　${esc(e.title)}</h4><p>${esc(e.text)}</p><b>${esc(e.act)}　·　${e.pass?'成功':'未通过'}</b><p>${esc(e.feedback)}</p>${e.finds?.length?'<small>调查　'+e.finds.map(esc).join(' · ')+'</small><br>':''}<small>${stats[e.stat]} ${e.base}${e.clue?' + 线索 1':''}${e.bonus?' + 罗盘 '+e.bonus:''} + 骰点 ${e.dice} ${e.pass?'≥':'＜'} ${e.target}</small></div>`).join(''):'还没做出第一次选择。'
 let leaf=0
 function flipOnSwipe(){
  const surface=$('.print')
@@ -216,12 +347,13 @@ function memory(n){
  if(!p.archive[n])return
  leaf=n
  const h=p.archive[n],i=h.official?worlds.findIndex(w=>w.title===h.world):-1
- const artStyle=i<0?'':`style='--tint:${theme[i]};--print:${art(i)}'`
+ const artStyle=i<0?'':`style='--tint:${theme[i]};--pos:${i*50}%;--print:var(--posters)'`
  const cover=`<div class="print" ${artStyle}><div class="memCaption"><small>${esc(h.world)} · ${h.official?'放映纪念':'工坊故事'}</small><h3>${esc(h.ending)}</h3><p>${esc(h.desc)}</p></div></div>`
  const pages=`<section class="pages"><div class="memList">${h.payout?`<small>${h.payout.day}</small><div class="payout miniPay">${amounts(h.payout)||'仅收录票根册'}</div>`:''}${historyList(h.log)}</div>
  <div class="pager">${button('prev',I('back'),'thin','上一页')}<span>${pad(n+1)}　/　${pad(p.archive.length)}</span>${button('next',I('arrow'),'thin','下一页')}</div></section>`
  modal('memory','放映记录',`<div class="spread">${cover}${pages}</div>`,true)
  $('.modal h2').innerHTML=button('archive',I('back')+'票根册','backbook')
+ if(i>=0)$('.modal h2').insertAdjacentHTML('beforeend',btn('export','保存票根图片','thin savePic')+(h.postcard?btn('gift'+i,'读信','thin savePic'):''))
  flipOnSwipe()
  $('#btn-prev').disabled=n===0;$('#btn-next').disabled=n===p.archive.length-1
 }
@@ -250,17 +382,17 @@ function show(a){
  else if(a==='leave')modal(a,'提前返回大厅？',`<p>本局将放弃奖励${p.run.spent?'，已用罗盘不退还':''}。</p>${button('cancel','继续探索','primary')}${button('quit','放弃并返回大厅','plain')}`)
  else if(a==='roll'){
  const e=p.run.log.at(-1)
- modal(a,'上次检定',row('行动',esc(e.act))+row(stats[e.stat],e.base)+(e.bonus?row('罗盘','+'+e.bonus):'')+row('骰点','+'+e.dice)+row(e.pass?'成功':'未通过',`${e.base+e.dice+e.bonus} ${e.pass?'≥':'＜'} ${e.target}`))
+ modal(a,'上次检定',row('行动',esc(e.act))+'<p>'+esc(e.feedback)+'</p>'+row(stats[e.stat],e.base)+(e.bonus?row('罗盘','+'+e.bonus):'')+(e.clue?row('调查','+1'):'')+row('骰点','+'+e.dice)+row(e.pass?'成功':'未通过',`${e.base+e.dice+e.bonus+(e.clue||0)} ${e.pass?'≥':'＜'} ${e.target}`))
  }
  else if(a==='help'){
- const rule=`<p>属性 + 骰点达到目标即成功。罗盘可额外加 ${config.focus} 点。</p>`
+ const rule=`<p>属性 + 骰点 + 加成达到目标即成功。调查对应物件可加 1 点。罗盘可额外加 ${config.focus} 点。</p>`
  const guide=fold('线索与结局',`<p>官方剧本前两幕中，成功的行动会在下一幕开启线索。至少成功三次且末幕成功，可按末幕选择进入不同特殊结局。</p>`)+fold('重玩与奖励',daily()+repeatRules()+`<p>经验用来升级，技巧值可兑换罗盘。每 ${config.rebate} 个已确认的官方剧本 AI Token 返 1 奉献点。离线游玩不消耗 Token。自创故事仅记入票根册。</p>`)+
- fold('操作与存档',`<p>在影院点星星看线索，点眼睛看插画。票根册中可左右滑动插画翻页。</p><p>方向键选票，回车进入。1–3 直接进入剧本。1、2 选择行动，空格切换罗盘，H 看图，Esc 关闭。</p><p>${local?'本机自动保存最近 40 局。':'当前仅保留本次会话。'}</p>`)
- const host=live?`<p>AI 主持会将本局剧情和选择发送至本机配置的模型，服务商可能收费。</p>`+button('ai',useAI?'切换为离线主持':'启用 AI 主持','primary'):''
+ fold('操作与存档',`<p>在影院点星星看线索，点眼睛看插画。票根册中可左右滑动插画翻页。</p><p>方向键选票，回车确认。1–3 查看入场券。1、2 选择行动，C 自由行动，空格切换罗盘，H 看图，Esc 关闭。</p><p>${local?'本机自动保存最近 40 局。':'当前仅保留本次会话。'}</p>`)
+ const host=live?`<p>AI 主持会将本局剧情、调查线索和行动文字发送至本机配置的模型，服务商可能收费。</p>`+button('ai',useAI?'切换为离线主持':'启用 AI 主持','primary'):''
  if(p.run&&!p.run.result){
   modal(a,'本幕检定',row('目标值',check(p,0).target)+[0,1].map(k=>{
    const c=check(p,k)
-   return row(esc(p.run.w.scenes[p.run.step][2+k][0]),`${stats[c.stat]} ${c.base}${c.bonus?' + '+c.bonus:''}　成功率 ${Math.round(c.chance/6*100)}%`)
+   return row(esc(p.run.w.scenes[p.run.step][2+k][0]),`${stats[c.stat]} ${c.base}${c.clue?' + 线索 1':''}${c.bonus?' + '+c.bonus:''}　成功率 ${Math.round(c.chance/6*100)}%`)
   }).join('')+rule+guide+host)
  }else modal(a,'放映指南',row('选择剧本','每局 4 幕 · 约 3 分钟')+row('选择行动','百分比表示成功率')+row('返回大厅','领取奖励，收录结局')+fold('行动检定',rule)+guide+host)
  }
@@ -289,16 +421,17 @@ function collect(){
  for(let x of inputs){let parts=x.dataset.field.split('.'),k=parts.pop();parts.reduce((v,i)=>v[i],draft)[k]=x.value.trim()}
  return true
 }
-async function act(k){
+async function act(k,free){
  const r=p.run
  if(!r||r.result||busy)return
- let e=choose(p,k);if(!e)return
+ let e=choose(p,k,today(),free);if(!e)return
+ prop=-1;save()
  $('.choice[data-a="act'+k+'"]')?.classList.add('decided')
  busy=true;sound(r.result?'end':e.pass?'good':'bad',true)
  if(useAI&&live){
  const b=$('.choices');if(b)b.innerHTML='<p>主持人正在续写…</p>'
  try{
- const reply=await fetch('./narrate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({world:r.w.title,role:r.w.role,history:r.log.map(q=>[q.text,q.act,q.pass,q.feedback]),next:r.result?.desc||r.w.scenes[r.step][1]}),signal:AbortSignal.timeout(12000)})
+ const reply=await fetch('./narrate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({world:r.w.title,role:r.w.role,intent:e.goal,clues:e.finds,skill:stats[e.stat],free:e.free,history:r.log.map(q=>[q.text,q.act,q.pass,q.feedback]),next:r.result?.desc||r.w.scenes[r.step][1]}),signal:AbortSignal.timeout(12000)})
  let data=await reply.json();if(!reply.ok||!data.text)throw Error()
  e.feedback=String(data.text).slice(0,55)
  if(Number.isSafeInteger(data.tokens)&&data.tokens>0)r.usage=(r.usage||0)+data.tokens
@@ -314,13 +447,13 @@ function focusOn(i){
 async function travel(i){
  if(busy||p.run)return
  busy=true;close()
- if(i>=0){p.selected=i;focusOn(i);save()}
+ if(i>=0){p.selected=i;focusOn(i);save();const img=new Image();img.src=frames[i]}
  const show=()=>{
   if(i<0)return hall()
   begin(p,worlds[i],i,crypto.getRandomValues(new Uint32Array(1))[0])
-  render()
+  prop=-1;p.run.packed=packed;render()
  }
- try{await project(i,worlds[i],show)}
+ try{await project(i,worlds[i],show,icon('vr'))}
  catch(err){
   console.warn(err);$('#flash').style.opacity=0;view.style.transform='';root.classList.remove('busy')
   $('#fx').width=1;if(!p.run)show()
@@ -343,7 +476,20 @@ function action(a){
  if(a.startsWith('accept')&&worlds[j]&&!p.done.includes(j)){
   p.task=j;p.selected=j;save();return travel(-1)
  }
- if(a.startsWith('film')&&worlds[j])return travel(j)
+ if(a.startsWith('film')&&worlds[j])return ticket(j)
+ if(a==='admit')return admit()
+ if(a==='reserve'&&panel==='ticket'){const bring=packed;p.task=ticketId;save();hall();ticket(ticketId);packed=bring;return updatePack()}
+ if(a==='pack'&&panel==='ticket'){packed=!packed;return updatePack()}
+ if(a==='keys')return tasks()
+ if(a==='tea'){p.sun=!$('.desk').classList.contains('dawn');save();home();note(784,.55,.04);return toast(p.sun?'晨光落在了键盘上':'窗外的星星亮了')}
+ if(a.startsWith('gift'))return souvenir(j)
+ if(a==='export')return exportTicket()
+ if(a==='clues')return clueBook()
+ if(a.startsWith('read')){close();prop=-1;return inspect(j)}
+ if(a.startsWith('spot'))return inspect(j)
+ if(a==='text'){prop=-1;return render()}
+ if(a==='free'&&p.run?.id>=0&&!p.run.result)return freeAction()
+ if(a==='sendIdea'&&panel==='free')return sendIdea()
  if(a.startsWith('pick')&&!p.run&&worlds[j]){p.selected=j;save();if(mode!=='hall')hall();focusOn(j);return}
  if(a==='rules')return show('help')
  if(a==='watch'&&mode==='hall'){focusOn(p.selected);return whisper()}
@@ -351,20 +497,22 @@ function action(a){
  if(a==='prev'||a==='next')return memory(leaf+(a==='prev'?-1:1))
  if(a==='gallery'||a==='unhide')return gallery()
 
- if(a==='start')return travel(p.selected)
+ if(a==='start')return ticket(p.selected)
  if(a==='custom'&&p.custom){
  let id=a==='custom'?-1:p.selected;begin(p,id<0?p.custom:worlds[id],id,crypto.getRandomValues(new Uint32Array(1))[0]);close();render();return
  }
  if(a==='boost'){
  let r=p.run;if(!r||r.result)return
+ if(r.packed===false)return toast('本次未携带罗盘')
  if(r.spent||!p.items)return toast(r.spent?'每局只能使用一次罗盘':'请回大厅，在行囊中兑换罗盘')
  r.boost=!r.boost;render();return
  }
  if(a==='return')a='claim'
  if(a==='claim'||a==='quit'){
  if(a==='claim'&&p.run?.result?.day&&p.run.result.day<today()){render();toast('已过零点，奖励已刷新，请确认领取');return}
+ const msg=p.run?.result?.first?reels[p.run.id].object+' 已放上桌面':'已收进票根册'
  if(a==='claim'&&!settle(p))return
- p.run=null;close();render();if(a==='claim')toast('已收进票根册');return
+ p.run=null;close();render();if(a==='claim')toast(msg);return
  }
  if(a==='rename'||a.startsWith('plus')){
  if(a==='rename')p.name=$('#nickname').value.trim()||p.name
@@ -385,15 +533,16 @@ function action(a){
  if(a==='savework'){if(collect()){p.custom=draft;save();work();toast('已保存，可以开始试玩')}return}
  show(a)
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)action(b.dataset.a);else if(e.target.classList.contains('veil'))close()})
+document.addEventListener('click',e=>{if(busy)return;const b=e.target.closest('button');if(b)action(b.dataset.a);else if(e.target.classList.contains('veil'))close()})
 
-root.onpointerover=e=>{let b=e.target.closest('.door');if(!busy&&b&&focusDoor!==+b.dataset.a.at(-1)){focusOn(+b.dataset.a.at(-1));p.selected=focusDoor;note([392,493.88,587.33][focusDoor],.32,.018)}}
+root.onpointerover=e=>{let b=e.target.closest('.door');if(!busy&&b&&focusDoor!==+b.dataset.a.at(-1)){focusOn(+b.dataset.a.at(-1));p.selected=focusDoor;ambience(focusDoor)}}
 root.onpointerout=e=>{if(!busy&&e.target.closest('.door')&&!e.target.closest('.door').contains(e.relatedTarget))focusOn(-1)}
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return
  if($('#game').classList.contains('viewing')){if(['Escape','h','H','Enter',' '].includes(e.key)){e.preventDefault();action('gallery')}return}
  if(panel==='memory'&&['ArrowLeft','ArrowRight','Escape'].includes(e.key)){e.preventDefault();action(e.key==='Escape'?'archive':e.key==='ArrowLeft'?'prev':'next');return}
  if(e.key==='Escape'){action(panel?'close':p.run&&!p.run.result?'leave':mode==='hall'?'home':'');return}
+ if(panel==='ticket'&&e.key==='Enter'&&(e.target.id==='btn-close'||e.target===document.body)){e.preventDefault();return action('admit')}
  if(panel||e.target.tagName==='INPUT')return
  let k=e.key,r=p.run
  if(k.toLowerCase()==='h')return action('gallery')
@@ -403,7 +552,7 @@ document.addEventListener('keydown',e=>{
   action('pick'+((i+(['ArrowDown','ArrowRight'].includes(k)?1:2))%3));document.querySelectorAll('.door')[p.selected]?.focus();return
  }
  if(['Enter',' '].includes(k)&&e.target.matches('button:focus-visible'))return
- let a=!r?({'1':'film0','2':'film1','3':'film2',Enter:mode==='hall'?'film'+(focusDoor<0?p.selected:focusDoor):'hall'})[k]:r.result?(k==='Enter'?'claim':''):({'1':'act0','2':'act1',' ':'boost'})[k]
+ let a=!r?({'1':'film0','2':'film1','3':'film2',Enter:mode==='hall'?'film'+(focusDoor<0?p.selected:focusDoor):'hall'})[k]:r.result?(k==='Enter'?'claim':''):({'1':'act0','2':'act1',c:'free',C:'free',' ':'boost'})[k]
  if(a){e.preventDefault();action(a)}
 })
 // Keep an idle tab from replacing a newer settlement with its old save.

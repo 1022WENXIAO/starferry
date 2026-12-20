@@ -1,4 +1,4 @@
-import {muted} from './music.js'
+import {muted} from './music.js?v=7'
 let audio
 export function note(freq,len=.26,gain=.045,delay=0,end=freq){
  if(muted)return
@@ -8,17 +8,17 @@ export function note(freq,len=.26,gain=.045,delay=0,end=freq){
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.016);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+len+.01)}catch{}
 }
 const ease=u=>u*u*(3-2*u),clamp=x=>Math.min(1,Math.max(0,x)),wait=ms=>new Promise(r=>setTimeout(r,ms))
-export async function project(i,world,show){
+export async function project(i,world,show,headset){
  const root=document.querySelector('#game'),screenArea=document.querySelector('#view'),fx=document.querySelector('#fx'),flash=document.querySelector('#flash')
  const ctx=fx.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)'),voices=[392,493.88,587.33]
  if(!ctx||!flash.animate){show();return}
  root.classList.add('busy')
  const entering=i>=0,x0=entering?.22+.28*i:.694,y0=entering?.48:.32,colors=['#8ee2ff','#ffad66','#d590ff']
 
- if(!reduce.matches)screenArea.querySelectorAll('.mark,.film,.heading,.bar,.menu,.logo,.hotspot,.note').forEach(el=>el.animate([{opacity:getComputedStyle(el).opacity},{opacity:0}],{duration:245,fill:'forwards'}))
+ if(!reduce.matches)screenArea.querySelectorAll('.mark,.film,.heading,.bar,.menu,.logo,.hotspot,.note,.tokens').forEach(el=>el.animate([{opacity:getComputedStyle(el).opacity},{opacity:0}],{duration:245,fill:'forwards'}))
  const f=entering?voices[i]:329.63
  note(f,.84,.073);note(f*1.5,1.05,.044,.12);note(f*2,1.15,.036,.3);note(90,1.4,.08,.05,410)
- flash.innerHTML=entering?'<strong>'+world.title+'</strong><span>你的身份　·　'+world.role+'</span>':'<strong>'+icon('vr')+'</strong><span>头显已连接　·　星幕影院</span>'
+ flash.innerHTML=entering?'<strong>'+world.title+'</strong><span>你的身份　·　'+world.role+'</span>':'<strong>'+headset+'</strong><span>星幕影院　·　准备选片</span>'
  const W=fx.width=Math.min(1800,Math.round(root.offsetWidth*devicePixelRatio)),H=fx.height=Math.round(W*9/16),t0=performance.now()
  const parts=Array.from({length:420},(_,k)=>[Math.random()*6.283,Math.random(),.1+Math.random()*.88,k%5])
  const line=(x,y,a,b,color,weight)=>{ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()}
@@ -53,6 +53,34 @@ export async function project(i,world,show){
  for(let n=0;n<5;n++){
  let r=radius*(.2+((n/7+u*u)%1)*.72),ang=u*8+n*2.4
  ctx.lineWidth=W*.0012;ctx.strokeStyle=n%2?'#ffe2aa':'#fff5eb';ctx.beginPath();ctx.arc(cx,cy,r,ang,ang+1.8);ctx.stroke()
+ }
+ if(entering){
+ ctx.save()
+ ctx.globalCompositeOperation='source-over'
+ if(i===0){
+  for(let j=0;j<15;j++){
+   const x=((j*.37+u*.64)%1)*1.6*W-.3*W,y=cy+Math.sin(j*3.1+u*4)*H*.46
+   const fog=ctx.createRadialGradient(x,y,0,x,y,.33*W)
+   fog.addColorStop(0,'#e9f8fff2');fog.addColorStop(1,'#d4ebff00')
+   ctx.globalAlpha=.65*u;ctx.fillStyle=fog;ctx.fillRect(0,0,W,H)
+  }
+ }else if(i===1){
+  for(let j=0;j<85;j++){
+   const [a,b,z]=parts[j],phi=a+u*4,r=(b+.6*u)%1
+   ctx.save();ctx.translate(cx+Math.cos(phi)*W*r*.67,cy+Math.sin(phi)*H*r)
+   ctx.rotate(a+u*10);ctx.scale(W*.018*z*(.6+move),W*.013*z)
+   ctx.fillStyle=j%2?'#ffafad':'#ffe2cf';ctx.beginPath();ctx.moveTo(-1,0)
+   ctx.bezierCurveTo(-.2,-.9,1,-.85,.86,0);ctx.bezierCurveTo(1,.9,-.32,.7,-1,0);ctx.fill();ctx.restore()
+  }
+ }else{
+  for(let j=0;j<56;j++){
+   const [a,b,z]=parts[j],r=(b+2*u)%1
+   const x=W*Math.cos(a)*.8,y=H*Math.sin(a)*.72
+   line(cx+x*r,cy+y*r,cx+x*(r+z*.34),cy+y*(r+z*.34),j%3?'#ccadff':'#fff7a8',W*.003*z)
+  }
+  ctx.fillStyle='#baa5ff55';for(let j=0;j<6;j++)ctx.fillRect(0,((u*3+.17*j)%1)*H,W,H*.003)
+ }
+ ctx.restore()
  }
  ctx.globalAlpha=1;let halo=ctx.createRadialGradient(cx,cy,0,cx,cy,radius)
  halo.addColorStop(0,'rgba(255,251,225,'+u+')');halo.addColorStop(.27,(colors[i]||'#94cbff')+'4f');halo.addColorStop(1,'transparent');ctx.fillStyle=halo;ctx.fillRect(0,0,W,H)

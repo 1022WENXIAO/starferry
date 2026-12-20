@@ -287,3 +287,103 @@ summary{cursor:pointer;color:var(--tint)}input{color:var(--ink);background:#ffff
  #overlay .wide{width:81rem}.modal .inside input{font-size:max(16px,1.42rem)}
  .sheet .jobs{overflow:visible}.modal .tool{width:3.65rem;height:3.65rem}.modal .inside .primary{min-height:4.2rem;font-size:1.62rem}
 }
+
+/* 放映室与纪念物 */
+.desk.dawn .paint{filter:brightness(1.08) saturate(.94) sepia(.14)}
+.desk.dawn .shade{display:block;inset:0;width:auto;height:auto;background:linear-gradient(238deg,#ffcd8460,transparent 52%);box-shadow:none}
+.keys{top:71%;left:26%;width:41%;height:17%;border-radius:.6rem}
+.enter{left:66.7%;width:6%;top:77%;height:4.3%;border-radius:.6rem}
+.tea{left:.6%;top:72%;width:10%;height:18%;z-index:2}
+.tea i{position:absolute;top:1%;height:6rem;width:1.45rem;left:41%;background:linear-gradient(transparent,#fff5dc88);filter:blur(.38rem);border-radius:90%;animation:steam 4s infinite ease-out;pointer-events:none}
+.tea i+i{animation-delay:-2s;left:55%}
+@keyframes steam{from{transform:translateY(0);opacity:0}45%{opacity:.6}to{transform:translate(-1rem,-7rem) skew(-15deg);opacity:0}}
+.headset:before,.enter:before,.portal:before{content:"";position:absolute;inset:20%;border-radius:inherit;background:#ffd480;mix-blend-mode:screen;opacity:.09;filter:blur(1rem);animation:glow 3s infinite alternate;pointer-events:none}
+.enter:before{inset:0;filter:blur(.3rem)}.enter:active:before{transform:translateY(.28rem)}
+.keys:hover:after{border-radius:.45rem;inset:8% 2%;box-shadow:0 0 2rem #ffeacc55,inset 0 0 2.5rem #ffeacc60}
+@keyframes glow{from{opacity:.04}to{opacity:.29}}
+.tokens{position:absolute;top:62.7%;left:36%;right:36%;justify-content:center;display:flex;gap:1rem;z-index:2}
+.curio{position:relative;width:5.1rem;height:4.25rem;rotate:-9deg;filter:drop-shadow(0 .33rem .13rem #34153266);animation:raise .65s}
+.curio svg{width:100%;height:100%}.curio:hover{transform:translateY(-.65rem) rotate(12deg) scale(1.22)}.curio small{color:#ffe8a1;position:absolute;top:0;right:0;text-shadow:0 0 .5rem #863600}
+.drift{position:absolute;inset:0;opacity:0;transition:opacity .3s;pointer-events:none}
+.door:is(:hover,:focus-visible,.focus) .drift{opacity:.95}
+.drift:after{content:"";position:absolute}
+.d0:after{left:37%;top:20%;width:84%;height:32%;background:linear-gradient(90deg,#fff5b4,#fffce251);clip-path:polygon(0 49%,100% 0,100% 100%,0 54%);transform-origin:left;animation:sweep 3s infinite alternate ease-in-out}
+@keyframes sweep{from{rotate:-14deg}to{rotate:14deg}}
+.d1:after{left:8%;top:4%;width:.7rem;height:.93rem;border-radius:0 80% 20% 80%;background:#ffc7ba;box-shadow:3rem 5rem #fed5c9,7rem -9rem #ffb8c0,11rem 6rem #ffe6d7,3rem 17rem #ffd1bc,13rem -4rem #ff98ae,18rem 9rem #ffdad0;animation:drizzle 3.3s infinite linear}
+@keyframes drizzle{0%{translate:0 -10rem;opacity:0}30%,74%{opacity:1}100%{translate:5rem 27rem;opacity:0}}
+.d2:after{top:0;height:100%;width:50%;background:linear-gradient(110deg,transparent,#fff4da80,transparent);animation:gleam 2s infinite}
+@keyframes gleam{0%{transform:translateX(-160%) skew(-20deg)}100%{transform:translateX(290%) skew(-20deg)}}
+.sheet:has(.admit){padding:1.3rem 2.35rem 1.3rem 1.3rem;width:66rem}
+.sheet:has(.admit)>h2{display:none}.sheet:has(.admit)>.circle{z-index:2;top:1.4rem;right:1.4rem}
+.admit{display:grid;grid-template-columns:41% 1fr;gap:2.35rem;color:var(--ink)}
+.coverArt{position:relative;border-right:1px dashed #c69869;padding-right:1.3rem}
+.coverArt .slice{display:block;height:100%;border-radius:.44rem;background-size:304% auto}
+.coverArt .impact{position:absolute;bottom:1rem;right:2.5rem;background:#fff9e6e8;border-radius:50%}
+.coverArt .inked{top:35%;right:29%;rotate:16deg;scale:1.65;color:#ac334a!important}
+.ticketInfo{padding:1.8rem 0 1rem;display:flex;flex-direction:column;gap:.72rem}
+.ticketInfo small{letter-spacing:.12em}.ticketInfo h3{font-size:2.85rem;letter-spacing:.14em}
+.ticketInfo p{font-size:1.36rem;line-height:1.7;color:#3c435f;border-bottom:1px dashed #bc9d72;padding-bottom:1rem}
+.ticketInfo .fact{margin:0;font-size:1.22rem}.ticketInfo .taskMark{font-weight:600;color:var(--rose);align-self:flex-start;padding:.4rem 0}
+.pack{border-block:1px dashed #c99869;min-height:4.1rem}.pack b{margin-left:auto}
+.pack:disabled{cursor:default;color:#7a7372}.ticketInfo .cta{min-height:4.3rem}
+.postcard{aspect-ratio:16/9;position:relative;border-radius:.4rem;outline:1px solid #ffeac2;outline-offset:-.34rem}
+.postcard .impact{position:absolute;bottom:1rem;right:1rem;border-radius:50%;background:#fff6e8e6}
+.letter,.farewell{display:flex;gap:1rem;align-items:center}.letter{padding:1.1rem 0 .45rem}.letter>svg{width:5rem;height:5rem}
+.letter .portrait{width:6rem}.modal .letter p{margin:.3rem 0 0}.savePic{margin-left:1.4rem}
+/* 实景演绎 */
+.setting,.atmos{position:absolute;inset:0;z-index:-2}
+.atmos{z-index:-1;background:linear-gradient(#10143487,transparent 24%,transparent 48%,#141b43ad 97%);pointer-events:none}
+.backdrop{z-index:-2}.play:has(.backdrop)>.paint{display:none}
+.stage .bar{inset:3.6% 3.4% auto;z-index:1}
+.sceneTitle{position:absolute;left:50%;transform:translateX(-50%);font:600 1.65rem var(--serif);letter-spacing:.12em;text-shadow:0 .15rem .45rem #1d2149;padding:.65rem 2.6rem;background:linear-gradient(90deg,transparent,#17244386 20%,#17244386 80%,transparent)}
+.spot{position:absolute;transform:translate(-50%,-50%)}
+.spot button{position:relative;gap:.42rem;padding:.7rem .9rem .7rem .45rem;min-height:3.6rem;color:#fff9e3;font-size:1.24rem;text-shadow:0 .1rem .3rem #131f46}
+.spot button:before{content:"";position:absolute;z-index:-1;inset:.55rem 0 .55rem .75rem;border-radius:4rem;background:linear-gradient(90deg,#1420397a,#15223edb);border:1px solid #ffe8bd80}
+.spot i{font:normal 1.9rem Georgia;display:grid;place-items:center;color:#fff0be;background:#243454ae;border:1px solid #ffebb1;border-radius:50%;width:2.38rem;height:2.38rem;box-shadow:0 0 .87rem #ffc96a;animation:beacon 2s infinite}
+@keyframes beacon{50%{box-shadow:0 0 .75rem .1rem #ffd87c,0 0 0 .48rem #fff2ba44}}
+.spot .read i{animation:none;background:#fff0cf;color:#835346;font-size:1.36rem;text-shadow:none}
+.spot .chosen:before,.spot button:hover:before{background:#964156}
+.script{position:absolute;bottom:2.2%;left:3%;right:3%;height:33.6%;display:grid;grid-template-columns:59% 41%;border-radius:.68rem;background:linear-gradient(110deg,#fff5e2f7,#fff8ebf2 52%,#ffeedbf2);box-shadow:0 .5rem 2rem #12182f44;outline:1px solid #ca995e;outline-offset:-.43rem;color:#263952;backdrop-filter:blur(.5rem)}
+.talk,.actions{display:flex;flex-direction:column;justify-content:space-evenly;min-width:0}
+.talk{padding:.54rem 1.8rem .6rem 2.2rem}
+.talk h2{font-size:2.12rem;letter-spacing:.09em;color:var(--ink)}
+.talk .rules,.actions .rules,.actions .boost{font-size:1.17rem;min-height:2.5rem}
+.talk .rules{padding:.25rem .6rem}
+.talk p{font-size:1.4rem;line-height:1.6;letter-spacing:.02em}
+.actor{justify-content:flex-start;font-size:1.32rem;color:var(--ink);line-height:1.42;min-height:4.15rem}
+.portrait{width:4.1rem;aspect-ratio:1;flex-shrink:0;display:block;border:1px solid #d3a166;outline:1px solid #fff9eb;outline-offset:-.24rem;border-radius:50%;background:#ffeddf url(./assets/npc.webp) var(--face)/300% 200%}
+.actor .seal{width:3.6rem;height:3.6rem}.goBack{margin-left:auto;flex-shrink:0;color:#9e3c55}
+.outcome{border-top:1px dashed #b79772;padding-top:.54rem;font-size:1.18rem;color:#87422d;line-height:1.5;max-height:4.25rem;overflow:auto}
+.outcome .checkResult{font-size:1.16rem}
+.actions{margin:1.28rem 0;border-left:1px dashed #c89a70;padding:0 1.78rem;justify-content:space-between}
+.actions .choices{gap:.55rem}
+.actions .choices button{padding:0 .83rem 0 1rem;gap:.78rem;min-height:3.95rem;letter-spacing:0;font-size:1.38rem;text-align:left;justify-content:flex-start}
+.actions .choices button span{flex:1}.actions .choices button b{font:italic 1.3rem Georgia;border-right:1px solid #bd946c;padding-right:.84rem}
+.actions .choices em{display:flex;align-items:center;white-space:nowrap;gap:.36rem;font-size:1.16rem}
+.actions .choices .free{border:1px dashed var(--ink);outline:none;background:transparent}
+.actions .choices .free:hover{background:var(--ink)}.actions .choices .free:hover em{color:white}
+.compose{display:grid;gap:.7rem}
+.compose label{display:flex;align-items:center;gap:1rem}.compose label:first-child{align-items:stretch;flex-direction:column;gap:.45rem}
+.compose select,.compose textarea{font:inherit;color:#213457;border:1px solid #be9972;padding:.48rem .72rem;background:#fffdfa;border-radius:.38rem;flex:1;min-width:0}
+.compose textarea{min-height:6.6rem;resize:none}.compose b,.collectNote{color:#a13c54}
+.farewell{color:var(--ink);font-size:1.25rem;max-width:85%}
+.farewell .portrait{width:4rem}.result:has(.farewell){gap:.69rem}
+.result:has(.farewell) p,.result:has(.farewell) h2{margin-top:0}.result:has(.farewell) .payout{padding:.63rem 0}
+.result:has(.farewell) .cta{flex:none}
+@media(max-width:940px),(max-height:540px){
+ .spot button{font-size:1.48rem;min-height:4.6rem}.spot button:before{inset:.72rem 0 .72rem .75rem}
+ .spot i{width:3.12rem;height:3.12rem}.script{left:1.2%;right:1.2%;bottom:1.4%;height:35%;grid-template-columns:58% 42%}
+ .talk{padding:.52rem 1.32rem .58rem 1.57rem}.talk p{font-size:1.54rem;line-height:1.47}.actor{font-size:1.42rem}
+ .actions{padding:0 1.2rem;margin:1rem 0}.actions .choices button{min-height:4.25rem;font-size:1.46rem;gap:.5rem;padding:0 .74rem}
+ .actions .choices em,.actions .rules,.actions .boost,.talk .rules,.outcome,.outcome .checkResult{font-size:1.36rem}
+ .ticketInfo small,.ticketInfo .fact,.pack,.taskMark,.farewell{font-size:1.45rem}.ticketInfo p{font-size:1.55rem}.sheet:has(.admit){width:74rem}
+ .compose textarea,.compose select{font-size:max(16px,1.5rem)}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.modal .print[style]{background:linear-gradient(transparent 34%,#18243e88 57%,#17223bed),var(--print) var(--pos) 50%/304% auto no-repeat}
+@media(max-width:940px),(max-height:540px){
+ .actions .choices button{font-size:1.53rem}.actions .choices button b{font-size:1.44rem}
+ .talk p{font-size:1.6rem}.actor{font-size:1.48rem}.talk{overflow:auto}
+ .stage .bar .back,.stage .bar .circle{min-height:3.4rem}.stage .bar .circle{width:3.4rem}
+}

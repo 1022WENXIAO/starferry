@@ -27,3 +27,20 @@ export function sound(kind,active){
  notes.forEach((m,i)=>tone(m,ctx.currentTime+.075*i,.17,.62,fx))
  }catch{}
 }
+let lastPreview=-2
+export function ambience(i){
+ if(!ctx||muted||ctx.currentTime-lastPreview<.36)return
+ lastPreview=ctx.currentTime
+ const t=lastPreview
+ const notes=[[50,57,69],[74,81,83,88],[59,66,78,71]][i]
+ notes.forEach((m,j)=>tone(m,t+j*[.19,.1,.075][i],.15,[1.6,1,.57][i],fx,i===2?'triangle':'sine'))
+ if(i===1)return
+ const noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=noise.getChannelData(0)
+ for(let k=0;k<data.length;k++)data[k]=Math.random()*2-1
+ const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),vol=ctx.createGain()
+ source.buffer=noise;filter.type='lowpass';filter.frequency.setValueAtTime(i?220:560,t)
+ filter.frequency.exponentialRampToValueAtTime(i?1250:150,t+1.35)
+ vol.gain.setValueAtTime(.0001,t);vol.gain.linearRampToValueAtTime(.24,t+.36)
+ vol.gain.exponentialRampToValueAtTime(.0001,t+1.82)
+ source.connect(filter);filter.connect(vol);vol.connect(fx);source.start()
+}

@@ -232,6 +232,16 @@ function hiss(delta){
   s.connect(filter);filter.connect(gain);gain.connect(dialAudio.destination);s.start()
  }catch{}
 }
+// The return key sits on the painted desk. Its mark must not depend on device fonts.
+const returnCap=`<svg class="returnCap" aria-hidden="true" focusable="false" viewBox="0 0 84 24">
+ <defs><linearGradient id="keyWash" x2="0" y2="1">
+  <stop stop-color="#ffba91" stop-opacity=".36"/><stop offset="1" stop-color="#b74847" stop-opacity=".38"/>
+ </linearGradient></defs>
+ <rect x="1" y="1" width="82" height="22" rx="4" fill="url(#keyWash)" stroke="#a4524d" stroke-opacity=".45"/>
+ <path d="M4 6Q4 3 7 3H77M6 21H78" stroke="#ffe8ae" stroke-opacity=".5" stroke-width="1"/>
+ <path d="M56 5.5V12Q56 15 53 15H28M35 9L28 15L35 21" stroke="#9a4741" stroke-width="4.2" opacity=".76"/>
+ <path d="M56 5V11Q56 14 53 14H28M35 8L28 14L35 20" stroke="#fff0b8" stroke-width="3"/>
+</svg>`
 const firstTools=()=>'<div class="firstTools">'+btn('mute',I(muted?'mute':'sound'),'fineBtn',muted?'开启声音':'关闭声音')+btn('full',I('full'),'fineBtn','全屏')+'</div>'
 const comet=()=>Array.from({length:21},(_,j)=>'<i style="left:'+(18+(j*77)%63)+'%;top:'+(10+(j*37)%46)+'%;animation-delay:-'+(j*.653)+'s"></i>').join('')
 install(root)
@@ -244,8 +254,8 @@ function welcome(){
  '<div class="logo">'+orbit+'<h1>星海渡口</h1><div class="eng">STARFERRY</div></div>'+
  '<div class="arrival">放映员，今晚有一卷胶片寄给你。</div>'+
  btn('first',foil(0),'invitation','领取雾海灯塔入场券')+
- btn('skipFirst','跳过引导，直接进大厅　›','passIntro')+
- btn('firstKey','↵','enter hotspot onkey','领取入场券')+
+ btn('skipFirst','跳过引导，进入大厅 ›','passIntro')+
+ btn('firstKey',returnCap,'enter hotspot','领取入场券')+
  '<div class="hotspot tea"><i></i><i></i></div></section>'
 }
 const marks=Array.from({length:101},(_,j)=>{
@@ -305,7 +315,7 @@ async function beginIntro(){
  packed=true;p.lesson='shore';if(p.task<0&&!p.done.includes(0))p.task=0;await travel(0)
 }
 function introAction(a){
- if(a==='first'||a==='firstKey')return beginIntro()
+ if(a==='first')return beginIntro()
  if(a==='skipFirst'){p.introduced=true;return render()}
  if(a==='bypass'){delete p.run.guide;p.lesson=null;p.introduced=true;return render()}
  if(a==='radio'){foley('key',true);hiss(12);p.lesson='dial';note(90,.38,.055,0,390);return render()}
@@ -324,7 +334,7 @@ function home(){
  screenArea.innerHTML='<section class="desk '+((p.sun??(new Date().getHours()>=6&&new Date().getHours()<18))?'dawn':'')+'" style="--ink:'+theme[0]+'">'+bg(0)+deskItems()+'<div class="bar"><div class="row balances">'+btn('identity','<i></i>'+esc(p.name)+' <span class="sep"></span><b>Lv. '+level(p)+'</b>','row status','角色档案')+btn('wallet',I('gem')+p.coins,'back','技巧值')+btn('points',I('coin')+p.points,'back','奉献点')+'</div>'+toolsBar()+'</div>'+
  '<div class="logo">'+orbit+'<h1>星海渡口</h1><div class="eng">STARFERRY</div></div>'+
  '<div class="menu">'+tab(0,'hall','官方剧本','film')+tab(1,'tasks',p.task>=0?'任务中心 · 1':'任务中心','task')+'</div>'+
- btn('archive','<span class="link">'+icon('history')+'票根册　'+cleared(p)+'/3</span>','hotspot archive','票根册')+btn('portal','','hotspot portal','打开影院')+btn('headset','<span class="link">'+icon('vr')+'星幕影院</span>','hotspot headset','打开星幕影院')+btn('enter','','hotspot enter','进入影院')+btn('retake','重温引导','retake')+'</section>'
+ btn('archive','<span class="link">'+icon('history')+'票根册　'+cleared(p)+'/3</span>','hotspot archive','票根册')+btn('portal','','hotspot portal','打开影院')+btn('headset','<span class="link">'+icon('vr')+'星幕影院</span>','hotspot headset','打开星幕影院')+btn('enter',returnCap,'hotspot enter','进入影院')+btn('retake','重温引导','retake')+'</section>'
 }
 function sky(){
  let sky='<svg class="sky" viewBox="0 0 1600 900" aria-hidden="true"><g opacity=".65" stroke="#f8d49a"><path d="M-80 435Q155 94 640 78M-50 430Q200 70 640 87M1680 435Q1445 94 960 78M1650 430Q1400 70 960 87"/><ellipse cx="800" cy="775" rx="850" ry="62"/><ellipse cx="800" cy="775" rx="880" ry="51" transform="rotate(-3 800 775)"/></g><g fill="#ffebc4" stroke="none">'
@@ -576,6 +586,17 @@ async function travel(i){
   $('#fx').width=1;if(!p.run)show()
  }finally{busy=false}
 }
+function pressReturn(a){
+ const keyButton=$('#btn-'+a)
+ if(!keyButton)return
+ busy=true
+ keyButton.classList.add('pressed')
+ setTimeout(()=>{
+  keyButton.classList.remove('pressed')
+  busy=false
+  action(a==='firstKey'?'first':'hall')
+ },matchMedia('(prefers-reduced-motion:reduce)').matches?60:140)
+}
 function action(a){
  if(!a||busy)return
  if(window.speechSynthesis?.speaking)window.speechSynthesis.cancel()
@@ -589,7 +610,8 @@ function action(a){
  }
  return act(j)
  }
- if(['first','firstKey','skipFirst','radio','ack','higher','lower','bypass'].includes(a)){if(!['lower','higher'].includes(a))sound('quiet',false);return introAction(a)}
+ if(a==='firstKey'||a==='enter')return pressReturn(a)
+ if(['first','skipFirst','radio','ack','higher','lower','bypass'].includes(a)){if(!['lower','higher'].includes(a))sound('quiet',false);return introAction(a)}
  sound(a==='start'?'go':a,!!p.run)
  if(a==='mute'){let b=$('[data-a=mute]');b.innerHTML=I(muted?'mute':'sound');b.title=b.ariaLabel=muted?'开启声音':'关闭声音';return}
  if(a==='closeReceipt'||a==='close'||a==='cancel')return close()
@@ -599,7 +621,7 @@ function action(a){
  if(a==='bindings')return keepsakes()
  if(a==='home')return home()
  if(a==='tasks')return tasks()
- if(['hall','portal','headset','enter','portalFromAlbum'].includes(a))return travel(-1)
+ if(['hall','portal','headset','portalFromAlbum'].includes(a))return travel(-1)
  if(a.startsWith('accept')&&worlds[j]&&!p.done.includes(j)){
   p.task=j;p.selected=j;save();return travel(-1)
  }
@@ -666,7 +688,15 @@ function action(a){
  if(a==='savework'){if(collect()){p.custom=draft;save();work();toast('已保存，可以开始试玩')}return}
  show(a)
 }
-document.addEventListener('click',e=>{if(busy)return;const b=e.target.closest('button');if(b)action(b.dataset.a);else if(e.target.classList.contains('veil'))close()})
+document.addEventListener('click',e=>{
+ if(busy)return
+ const b=e.target.closest('button')
+ if(b){
+  // Pointer presses already make a sound on pointerdown.
+  if(!e.detail&&b.matches('.enter'))foley('key')
+  action(b.dataset.a)
+ }else if(e.target.classList.contains('veil'))close()
+})
 
 root.onpointerover=e=>{let b=e.target.closest('.door');if(!busy&&b&&focusDoor!==+b.dataset.a.at(-1)){focusOn(+b.dataset.a.at(-1));p.selected=focusDoor;ambience(focusDoor)}}
 root.onpointerout=e=>{if(!busy&&e.target.closest('.door')&&!e.target.closest('.door').contains(e.relatedTarget))focusOn(-1)}
@@ -674,8 +704,10 @@ document.addEventListener('keydown',e=>{
  if(!p.introduced){
  if(p.lesson==='answer'&&['1','2'].includes(e.key)&&!e.repeat)return action(e.key==='1'?'act0':'act1')
  if(!e.repeat&&e.key==='Escape')action(p.run?'bypass':'skipFirst')
- if(e.key==='Enter'&&!e.repeat&&!e.target.closest('button')){
- e.preventDefault();action(!p.run?'first':({shore:'radio',heard:'ack',answer:'act1'})[p.lesson])
+ if(e.key==='Enter'&&!e.repeat&&!e.isComposing&&!e.target.closest('button')){
+ e.preventDefault()
+ if(!p.run)return $('#btn-firstKey')?.click()
+ action(({shore:'radio',heard:'ack',answer:'act1'})[p.lesson])
  }
  return
  }
@@ -693,7 +725,8 @@ document.addEventListener('keydown',e=>{
   action('pick'+((i+(['ArrowDown','ArrowRight'].includes(k)?1:2))%3));document.querySelectorAll('.door')[p.selected]?.focus();return
  }
  if(['Enter',' '].includes(k)&&e.target.matches('button:focus-visible'))return
- let a=!r?({'1':'film0','2':'film1','3':'film2',Enter:mode==='hall'?'film'+(focusDoor<0?p.selected:focusDoor):'hall'})[k]:r.result?(k==='Enter'?'claim':''):({'1':'act0','2':'act1',c:'free',C:'free',' ':'boost'})[k]
+ if(k==='Enter'&&!r&&mode==='desk'){e.preventDefault();return $('#btn-enter')?.click()}
+ let a=!r?({'1':'film0','2':'film1','3':'film2',Enter:'film'+(focusDoor<0?p.selected:focusDoor)})[k]:r.result?(k==='Enter'?'claim':''):({'1':'act0','2':'act1',c:'free',C:'free',' ':'boost'})[k]
  if(a){e.preventDefault();action(a)}
 })
 // Keep an idle tab from replacing a newer settlement with its old save.

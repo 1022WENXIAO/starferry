@@ -491,7 +491,17 @@ summary{cursor:pointer;color:var(--tint)}input{color:var(--ink);background:#ffff
 .welcome .arrival{top:32.1%;font-size:1.32rem}
 .welcome .invitation{top:37.2%;left:13.8%;width:34.7rem;height:9.3rem;font-size:1rem}
 .invitation:before{display:none}
-.welcome .passIntro{top:54.45%;color:#ffeab9}
+.welcome .passIntro{top:54.7%;left:19.15%;width:24rem;height:3.3rem;white-space:nowrap;line-height:1.2;-webkit-text-size-adjust:100%;text-size-adjust:100%;color:#fff1c9;text-shadow:0 .09rem .18rem #15183f,0 0 .36rem #162143}
+/* A thumb-sized target around the painted key. Only the top face travels. */
+.desk .enter{left:65.47%;top:74.1%;width:8.5rem;height:5.4rem;z-index:2;transform:none}
+.desk .enter:after{display:none}
+.desk .enter:before{inset:auto;width:5.65rem;height:1.58rem;transform:skewX(16deg);filter:blur(.38rem);background:#ffcc71}
+.enter .returnCap{width:5.83rem;height:1.667rem;transform:skewX(16deg);pointer-events:none;transition:transform .2s cubic-bezier(.17,1.6,.48,1),filter .14s}
+.enter:focus-visible .returnCap{filter:drop-shadow(0 0 .28rem #ffe0a2)}
+@media(hover:hover){.enter:hover .returnCap{transform:translateY(-.08rem) skewX(16deg);filter:drop-shadow(0 .12rem .1rem #86434f)}}
+.enter:is(:active,.pressed) .returnCap{transform:translate(.065rem,.23rem) skewX(16deg);filter:brightness(.88);transition-duration:60ms}
+.desk .enter:is(:active,.pressed):before{animation:none;opacity:.55}
+@media(prefers-reduced-motion:reduce){.desk .enter .returnCap{transform:skewX(16deg)}}
 .cinTicket{--ink:#274565;--stub:#ad4657;position:relative;display:flex;width:34.7em;height:9.3em;font-size:inherit;gap:0;text-align:left;isolation:isolate;transform-style:preserve-3d;transition:transform .44s cubic-bezier(.16,.82,.27,1.6);filter:drop-shadow(0 .32em .23em #21143255)}
 .c1{--ink:#893b45;--stub:#b45443}.c2{--ink:#534678;--stub:#654884}
 .foilMain,.rip{position:relative;display:flex;align-items:center;isolation:isolate;height:100%;overflow:hidden;mask:radial-gradient(circle .55em at 100% 0,transparent 96%,#000) 0 0/100% 53% no-repeat,radial-gradient(circle .55em at 100% 100%,transparent 96%,#000) 0 100%/100% 53% no-repeat}

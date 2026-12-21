@@ -19,7 +19,7 @@ export async function project(i,world,show,headset){
  const f=entering?voices[i]:329.63
  note(f,.84,.073);note(f*1.5,1.05,.044,.12);note(f*2,1.15,.036,.3);note(90,1.4,.08,.05,410)
  flash.innerHTML=entering?'<strong>'+world.title+'</strong><span>你的身份　·　'+world.role+'</span>':'<strong>'+headset+'</strong><span>星幕影院　·　准备选片</span>'
- const W=fx.width=Math.min(1800,Math.round(root.offsetWidth*devicePixelRatio)),H=fx.height=Math.round(W*9/16),t0=performance.now()
+ const W=fx.width=Math.min(1800,Math.round(root.offsetWidth*devicePixelRatio)),H=fx.height=Math.round(W*root.offsetHeight/root.offsetWidth),t0=performance.now()
  const parts=Array.from({length:420},(_,k)=>[Math.random()*6.283,Math.random(),.1+Math.random()*.88,k%5])
  const line=(x,y,a,b,color,weight)=>{ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke()}
  const duration=reduce.matches?120:entering?1340:960

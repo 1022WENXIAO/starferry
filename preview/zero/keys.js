@@ -58,4 +58,4 @@ function glyphFor(label,fallback){
  return d?'<svg aria-hidden="true" viewBox="0 0 24 24" class="engraved"><path d="'+d+'"/></svg>':icon(fallback)
 }
 // A split track links the clock and the account with the balance display.
-const linework='<svg class="hudTrack" viewBox="0 0 960 44" aria-hidden="true"><g id="leftTrack"><path d="M168 13h24l10 10h82l9-9h11M210 27h50l4 4h19"/><path class="strip" d="M215 23h44M266 23h5m5 0h4"/><path class="chip" d="m190 13 4-4 4 4-4 4Z"/><path class="pulse" d="M172 13h20l10 10h82l9-9h11" pathLength="100"/></g><use href="#leftTrack" transform="translate(960,0) scale(-1,1)"/></svg>'
+const linework='<svg class="hudTrack" preserveAspectRatio="none" viewBox="0 0 960 44" aria-hidden="true"><g id="leftTrack"><path d="M168 13h24l10 10h82l9-9h11M210 27h50l4 4h19"/><path class="strip" d="M215 23h44M266 23h5m5 0h4"/><path class="chip" d="m190 13 4-4 4 4-4 4Z"/><path class="pulse" d="M172 13h20l10 10h82l9-9h11" pathLength="100"/></g><use href="#leftTrack" transform="translate(960,0) scale(-1,1)"/></svg>'

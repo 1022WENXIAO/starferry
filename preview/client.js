@@ -4,7 +4,7 @@ import {foley} from './src/music.js?v=paper3'
 import {fresh,worlds,stats,config,level,values,begin,check,choose,settle,buy,ledger,cleared,discovered,updatePreview,unlock,today} from './src/story.js?v=5'
 import {icon as I} from './src/icons.js'
 import {sound,muted,ambience,setMuted} from './src/music.js?v=paper3'
-import {project,note} from './src/projector.js?v=paper3'
+import {project,note} from './src/projector.js?v=6'
 const $=s=>document.querySelector(s), view=$('#view'),overlay=$('#overlay'),key='starferry-paper-test'
 let p=fresh(),panel='',timer,local=true,busy=false,draft=null,tab=0,live=false,useAI=false
 try{p=JSON.parse(localStorage.getItem(key))||p}catch{local=false}
@@ -108,7 +108,7 @@ function toolsBar(){
  if(mode==='desk')extra=btn('shop',I('bag')+'行囊','back')+btn('work',I('pen')+'工坊','back')
  if(mode==='play')extra=btn('log',I('book')+'回顾','back')
  if(mode==='hall')extra=btn('watch',I('star')+'线索','back')
- return '<div class="tools row">'+extra+btn('gallery',eye,'circle','欣赏插画 · H')+btn('mute',I(muted?'mute':'sound'),'circle',muted?'开启声音':'关闭声音')+btn('full',I('full'),'circle','全屏')+btn('help',I('info'),'circle','放映指南')+'</div>'
+ return '<div class="tools row">'+extra+btn('gallery',eye,'circle','欣赏插画 · H')+btn('mute',I(muted?'mute':'sound'),'circle',muted?'开启声音':'关闭声音')+btn('full',I('full'),'circle',gameDisplay.active()?'退出全屏':'全屏')+btn('help',I('info'),'circle','放映指南')+'</div>'
 }
 function bg(i){return '<img class="paint" alt="" src="'+artFiles[i]+'"><div class="shade"></div>'}
 root.style.setProperty('--space','url('+artFiles[0]+')')
@@ -269,7 +269,7 @@ const returnCap=`<svg class="returnCap" aria-hidden="true" focusable="false" vie
  <path d="M56 5.5V12Q56 15 53 15H28M35 9L28 15L35 21" stroke="#9a4741" stroke-width="4.2" opacity=".76"/>
  <path d="M56 5V11Q56 14 53 14H28M35 8L28 14L35 20" stroke="#fff0b8" stroke-width="3"/>
 </svg>`
-const firstTools=()=>'<div class="firstTools">'+btn('mute',I(muted?'mute':'sound'),'fineBtn',muted?'开启声音':'关闭声音')+btn('full',I('full'),'fineBtn','全屏')+'</div>'
+const firstTools=()=>'<div class="firstTools">'+btn('mute',I(muted?'mute':'sound'),'fineBtn',muted?'开启声音':'关闭声音')+btn('full',I('full'),'fineBtn',gameDisplay.active()?'退出全屏':'全屏')+'</div>'
 const comet=()=>Array.from({length:21},(_,j)=>'<i style="left:'+(18+(j*77)%63)+'%;top:'+(10+(j*37)%46)+'%;animation-delay:-'+(j*.653)+'s"></i>').join('')
 install(root)
 p.foils??=[]
@@ -631,7 +631,7 @@ function action(a){
  if(pacing.handle(a))return
  if(window.speechSynthesis?.speaking)window.speechSynthesis.cancel()
  let j=Number(a.slice(-1))
- if(a==='full'){try{let q=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();q?.catch(()=>toast('浏览器限制全屏，请按 F11'))}catch{toast('请按 F11 进入全屏')}return}
+ if(a==='full')return gameDisplay.toggle()
  if(a.startsWith('act')){
  if(p.lesson==='answer'){
   $('.firstStage').classList.add(j?'resonate':'turnPage');if(j===1){note(392,1.27,.105);note(792,1.6,.059,.015);note(1194,.8,.045,.045)}
@@ -649,7 +649,7 @@ function action(a){
 
  if(a==='retake'&&!p.run){p.introduced=false;save();return home()}
  if(a==='bindings')return keepsakes()
- if(a==='home'&&via&&via!=='classic')return location.assign('./');if(a==='home')return home()
+ if(a==='home'&&via&&via!=='classic')return gameDisplay.returnHome();if(a==='home')return home()
  if(a==='tasks')return tasks()
  if(['hall','portal','headset','portalFromAlbum'].includes(a))return travel(-1)
  if(a.startsWith('accept')&&worlds[j]&&!p.done.includes(j)){
@@ -795,7 +795,7 @@ render()
 if(via){
  const leave=document.createElement('button')
  leave.className='apartment-return';leave.textContent='‹　返回公寓'
- leave.onclick=()=>{if(busy)return;save();location.assign('./')}
+ leave.onclick=()=>{if(busy)return;save();gameDisplay.returnHome()}
  root.append(leave)
  function syncExit(){leave.hidden=!!p.run||!!panel||mode==='hall'&&via!=='classic'}
  const observer=new MutationObserver(syncExit);observer.observe(view,{childList:true});observer.observe(overlay,{childList:true});syncExit()

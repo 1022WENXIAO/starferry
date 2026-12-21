@@ -1,0 +1,87 @@
+/* Width follows the browser's visible area. Interface proportions stay independent from the illustration. */
+html,body{overscroll-behavior:none}
+#filmScreen{display:block;position:fixed;inset:0;z-index:1000;border:0;width:100%;height:100%;width:100dvw;height:100dvh;background:#101d37}
+.seaview .tools.citySettings{gap:0}
+.seaview .tools.citySettings button.expand{color:#142f56;background:#fffbed;display:flex;align-items:center;justify-content:center;width:auto;gap:.56rem;padding:0 1.12rem;height:100%;font-size:1.2rem;font-weight:700;letter-spacing:.08em}
+.seaview .tools.citySettings button.expand svg{color:#20578a;rotate:0deg;width:1.57rem;height:1.57rem;transition:transform .18s ease}
+.seaview .expand:is(:hover,:focus-visible) svg{transform:scale(1.12)}
+.seaview .expand:active svg{transform:scale(.88)}
+.immersive .seaview .expand svg{transform:rotate(180deg) scale(.9)}
+.seaview .tools.citySettings button[data-id=prefs]{width:10rem}
+.appMode .seaview .tools.citySettings button.expand,.appMode #btn-full{display:none}
+.screenHelp{display:grid;place-items:center;position:absolute;inset:0;background:#071b359e;z-index:100}
+.screenHelp section{max-width:45rem;padding:2rem 2.6rem;background:#f9fcff;color:#162b48;font:500 1.6rem/1.65 "Microsoft YaHei",sans-serif;clip-path:polygon(0 1rem,1rem 0,100% 0,100% calc(100% - 1rem),calc(100% - 1rem) 100%,0 100%)}
+.screenHelp h2,.screenHelp p{margin:0 0 1rem}
+.screenHelp button{background:#163b66;color:white;padding:.8rem 2rem;font-size:1.55rem;float:right}
+html.fitScreen{
+ height:100%;overflow:hidden;
+ --long:100vw;--short:100vh;
+ --left:env(safe-area-inset-left,0px);--right:env(safe-area-inset-right,0px);
+ --top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);
+ --scene-h:clamp(var(--short),calc(var(--long) * .5625),calc(var(--short) * 1.43));
+ --crop:calc(var(--scene-h) - var(--short));
+ --scene-y:calc(-.5 * var(--crop));
+ font-size:min(calc(var(--long) / 100),calc(var(--short) / 56.25));
+}
+@supports(width:100dvw){html.fitScreen{--long:100dvw;--short:100dvh}}
+.fitScreen body{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
+.fitScreen main{position:absolute;width:var(--long);height:var(--short);left:50%;top:50%;transform:translate(-50%,-50%)}
+@media(orientation:portrait){
+ html.fitScreen{
+  --long:100vh;--short:100vw;
+  --left:env(safe-area-inset-top,0px);--right:env(safe-area-inset-bottom,0px);
+  --top:env(safe-area-inset-right,0px);--bottom:env(safe-area-inset-left,0px)
+ }
+ @supports(width:100dvw){html.fitScreen{--long:100dvh;--short:100dvw}}
+ .fitScreen main{transform:translate(-50%,-50%) rotate(90deg)}
+}
+/* The desk, steam, glass and doorway lights share the same camera crop. */
+.fitScreen :is(#stage,.depart)[data-room=study]{--scene-y:calc(-.86 * var(--crop))}
+.fitScreen #stage :is(.bg,.air,.edgeLight),.fitScreen .depart{inset:var(--scene-y) 0 auto;height:var(--scene-h);width:100%}
+.fitScreen .depart .edgeLight{inset:0;width:100%;height:100%}
+.fitScreen .seaview .scmd{top:calc(var(--scene-y) + .58 * var(--scene-h));height:calc(.36 * var(--scene-h))}
+.fitScreen .seaview .teacup{top:calc(var(--scene-y) + .78 * var(--scene-h));height:calc(.11 * var(--scene-h))}
+.fitScreen #stage[data-room=study] .mark.gold,.fitScreen #stage[data-room=study] .zone[data-id=portal]{top:max(22%,calc(var(--scene-y) + .35 * var(--scene-h)))!important}
+.fitScreen .seaview header,.fitScreen .seaview footer{left:max(2rem,calc(var(--left) + .72rem));right:max(2rem,calc(var(--right) + .72rem))}
+.fitScreen .seaview header{top:max(1.45rem,calc(var(--top) + .42rem))}
+.fitScreen .seaview footer{bottom:max(1.68rem,calc(var(--bottom) + .45rem))}
+.fitScreen .seaview .phone{right:max(2rem,calc(var(--right) + .5rem));bottom:max(1.45rem,calc(var(--bottom) + .44rem))}
+.fitScreen .hudTrack{opacity:.78}
+.fitScreen #veil{padding:var(--top) var(--right) var(--bottom) var(--left)}
+.fitScreen .console{max-width:100%;max-height:min(49rem,calc(var(--short) - var(--bottom) - var(--top) - 1rem))}
+.fitScreen .cityview .district{bottom:max(8.3rem,calc(var(--bottom) + 6.6rem))}
+.fitScreen .cityview .bg{background-size:cover}
+.fitScreen .seaview .mark{max-width:max-content}
+.fitScreen .stage .bar,.fitScreen .theater .bar,.fitScreen .play .bar{left:max(3.4%,calc(var(--left) + .58rem));right:max(3.4%,calc(var(--right) + .58rem));top:max(3.6%,calc(var(--top) + .4rem))}
+.fitScreen .stage .script{left:max(1.6%,calc(var(--left) + .65rem));right:max(1.6%,calc(var(--right) + .65rem));bottom:max(1.5%,calc(var(--bottom) + .3rem))}
+.fitScreen .apartment-return{left:max(1.4rem,calc(var(--left) + .5rem));bottom:max(1.35rem,calc(var(--bottom) + .4rem))}
+.fitScreen .stage .setting,.fitScreen .play .setting{top:calc(var(--crop) * -.4);height:var(--scene-h);bottom:auto}
+.fitScreen .desk .paint{object-fit:fill}
+@media(pointer:coarse){
+ .fitScreen .seaview .tools.citySettings{height:4.5rem}
+ .fitScreen .seaview .tools.citySettings button.expand{font-size:1.4rem}
+ .fitScreen .seaview .tools.citySettings button[data-id=prefs]{width:9.7rem;font-size:1.32rem}
+ .fitScreen .seaview .tools.citySettings svg{width:1.9rem;height:1.9rem}
+}
+@media(min-aspect-ratio:2/1),(max-aspect-ratio:1/2){
+ .fitScreen .seaview .mark:not(.pending) span{font-size:1.52rem;min-height:3.95rem}
+ .fitScreen .seaview .mark:not(.pending) em{width:3.65rem;height:3.61rem}
+ .fitScreen .seaview .mark.pending span{font-size:1.25rem}
+ .fitScreen .seaview .mark{padding:.9rem}
+ .fitScreen .seaview .mark:before{bottom:1.79rem}
+ .fitScreen .mark.gold:after{bottom:0}
+ .fitScreen .seaview .fund small{font-size:1.2rem}
+ .fitScreen .seaview .fund b{font-size:1.45rem}
+ .fitScreen .seaview .fund{padding-inline:1.4rem}
+ .fitScreen .seaview .wallet{height:4.45rem}
+ .fitScreen .cityview .district{bottom:max(1.8rem,calc(var(--bottom) + .6rem))}
+ .fitScreen .district button{font-size:1.32rem;padding:1.1rem 1.3rem}
+ .fitScreen .seaview .hints{right:26.9rem;font-size:1.33rem}
+ .fitScreen .seaview .phone{width:28.5rem}
+ .fitScreen .seaview .apps button{font-size:1.4rem;height:6.9rem}
+ .fitScreen .stage .script{height:34%;grid-template-columns:56% 44%}
+ .fitScreen .stage .actions .choices button{font-size:1.53rem}
+ .fitScreen .stage .bar .pace{left:11.4rem}
+ .fitScreen .pace button,.fitScreen .pace output{min-width:4.8rem;height:4.2rem;font-size:1.48rem}
+ .fitScreen .theater .door .poster{background-size:cover}
+}

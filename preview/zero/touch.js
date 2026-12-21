@@ -38,7 +38,7 @@ function doorEdges(place){
   bed:[['study','M60 731 V177 Q60 66 131 88 L169 103 Q221 117 221 204 V690 L60 731'],['shelf','M1415 568 V176 Q1414 132 1437 126 L1614 56 Q1647 44 1647 90 V558 Q1647 586 1622 585 Z']],
   bath:[['study','M42 783 V204 Q40 100 124 128 L167 143 Q219 154 219 225 V735 L42 783']]
  }
- return '<svg class="edgeLight" viewBox="0 0 1672 941" aria-hidden="true">'+door[place].map(([id,d])=>'<path data-light="'+id+'" d="'+d+'" pathLength="1"/>').join('')+'</svg>'
+ return '<svg class="edgeLight" preserveAspectRatio="none" viewBox="0 0 1672 941" aria-hidden="true">'+door[place].map(([id,d])=>'<path data-light="'+id+'" d="'+d+'" pathLength="1"/>').join('')+'</svg>'
 }
 function ambienceFor(place){
  if(place==='city')return '<div class="air city-air" aria-hidden="true">'+sparkles(16,7,71,86,27)+'</div>'
@@ -63,7 +63,7 @@ function mountRoom(controls){
   stage.replaceChildren(scene)
   if(old&& !fxQuiet()){
    const from=document.createElement('div')
-   from.className='depart';from.style.backgroundImage='url('+art[last]+')';stage.append(from)
+   from.className='depart';from.dataset.room=last;from.style.backgroundImage='url('+art[last]+')';stage.append(from)
    const mask=document.createElement('div');mask.className='doorlight';stage.append(mask)
    const side=here==='bed'||last==='living'&&here==='study'||here==='study'&&last==='city'?'left':'right'
    from.style.transformOrigin=side+' center'
@@ -187,13 +187,13 @@ function material(type){
  }catch{}
 }
 function launchLight(url){
- if(fxQuiet()||!document.startViewTransition && !Element.prototype.animate){location.assign(url);return}
+ if(fxQuiet()||!document.startViewTransition && !Element.prototype.animate){gameDisplay.launch(url);return}
  const cover=document.createElement('div')
  cover.className='threshold'
  cover.innerHTML='<i></i><i></i><b>✦</b>'
  rootScene.append(cover)
  let left=false
- const leave=()=>{if(left)return;left=true;location.assign(url)}
+ const leave=()=>{if(left)return;left=true;gameDisplay.launch(url)}
  setTimeout(leave,310)
  setTimeout(()=>cover.remove(),4200)
 }
@@ -233,7 +233,7 @@ function playTouch(b,id){
    const next=box.querySelector('.volume')
    if(next){
     const [x,y]=relative(next)
-    next.animate([{transform:'translate('+ (starting[0]-x)+'rem,'+(starting[1]-y)*.5625+'rem) rotate(-7deg) scale(.88)'},{transform:'none'}],{duration:355,easing:'cubic-bezier(.2,.8,.22,1)'})
+    next.animate([{transform:'translate('+ (starting[0]-x)*rootScene.offsetWidth/100+'px,'+(starting[1]-y)*rootScene.offsetHeight/100+'px) rotate(-7deg) scale(.88)'},{transform:'none'}],{duration:355,easing:'cubic-bezier(.2,.8,.22,1)'})
    }
   }
   if(k==='pay'&&state.coins<before[0]){

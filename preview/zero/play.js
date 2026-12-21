@@ -104,6 +104,7 @@ function services(a,i,m){
 }
 function dispatch(id){
  const [a,n,m]=id.split(':'),i=+n||0,j=+m||0
+ if(a==='expand')return gameDisplay.toggle()
  if(dialog==='equipment')return dress(id)
  const refresh=(text='',next=pageUI)=>{save();draw();openUI(next,true);if(text)toast(text)}
  if(rooms[id]&&id!=='hall')return go(id)
@@ -188,7 +189,7 @@ function dispatch(id){
  }
  if(['classic','training','launch','resume'].includes(a)){
   if(films().run&&a!=='resume')return plain('上次剧本尚未结束','RESUME',list([line(esc(films().run.w.title),'先继续或在剧本内退出，再选择新剧本。','resume','继续')]))
-  save();launchLight('screening.html?via='+(a==='launch'?i:a)+'&v=5');return
+  save();launchLight('screening.html?via='+(a==='launch'?i:a)+'&v=6');return
  }
  openUI(id)
 }
@@ -204,8 +205,13 @@ document.addEventListener('keydown',e=>{
  if(phone)return dispatch('toggle')
  if(here!=='study')go(here==='city'?'living':'study')
 })
+document.addEventListener('cityreturn',()=>{
+ try{Object.assign(state,JSON.parse(localStorage.getItem(K))||{})}catch{}
+ document.body.classList.toggle('still',!!state.reduce)
+ go('study')
+})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-window.addEventListener('storage',e=>{if(e.key===K&&e.newValue){try{Object.assign(state,JSON.parse(e.newValue));if(!document.hidden&&!dialog)draw()}catch{}}})
+window.addEventListener('storage',e=>{if(!gameDisplay.embedded()&&e.key===K&&e.newValue){try{Object.assign(state,JSON.parse(e.newValue));if(!document.hidden&&!dialog)draw()}catch{}}})
 document.body.classList.toggle('still',!!state.reduce)
 state.wins=unique([...state.wins,...logs().filter(t=>t.official).map(t=>worlds.indexOf(t.world)).filter(k=>k>=0)])
 save();draw()

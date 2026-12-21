@@ -38,7 +38,9 @@ function cityMap(){
 }
 function draw(){
  const city=here==='city'
- const tools='<div class="tools row citySettings">'+btn('prefs',keyArt('gear')+'系统设置','','系统设置')+'</div>'
+ const fullLabel=gameDisplay.active()?'退出全屏':'全屏'
+ const expand=btn('expand','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M6 9V6h3m6 12h3v-3"/></svg><span class="expandWord">'+fullLabel+'</span>','expand',fullLabel)
+ const tools='<div class="tools row citySettings">'+expand+btn('prefs',keyArt('gear')+'系统设置','','系统设置')+'</div>'
  const who=btn('account','<i>'+face()+'</i><span><b>'+user()+'</b><small>UID '+state.uid+'</small></span>'+icon('down'),'identity')
  const top='<header>'+linework+who+'<div class="wallet">'+badge()+'</div>'+tools+'</header>'
  const left=btn('status',keyArt('status')+'<span><small>LV. '+String(level()).padStart(2,'0')+'　'+rank()+'</small><b>角色状态</b></span>'+badgeRail()+icon('go'),'statusBtn')

@@ -41,6 +41,7 @@ function doorEdges(place){
  return '<svg class="edgeLight" preserveAspectRatio="none" viewBox="0 0 1672 941" aria-hidden="true">'+door[place].map(([id,d])=>'<path data-light="'+id+'" d="'+d+'" pathLength="1"/>').join('')+'</svg>'
 }
 function ambienceFor(place){
+ if(venues.has(place))return venueLight(place)
  if(place==='city')return '<div class="air city-air" aria-hidden="true">'+sparkles(16,7,71,86,27)+'</div>'
  const [x,y,w,h]=windowArea[place]
  const water=place==='bath'?[68,64,26,3]:place==='bed'?[63,51,12,6]:place==='living'?[26,52,39,4]:[24,58,21,6]
@@ -56,7 +57,7 @@ function mountRoom(controls){
  const last=stage.dataset.room,change=last!==here
  if(change){
   const scene=document.createElement('div')
-  scene.className='seaview '+(here==='city'?'cityview':'')
+  scene.className='seaview '+(here==='city'?'cityview':venues.has(here)?'venueView':'')
   scene.innerHTML='<div class="bg" style="background-image:url('+art[here]+')"></div><div class="shade"></div>'+ambienceFor(here)+'<div class="controls"></div>'
   const old=stage.querySelector('.seaview')
   stage.dataset.room=here
@@ -200,7 +201,7 @@ function launchLight(url){
 function playTouch(b,id){
  if(document.querySelector('.threshold'))return
  const k=id.split(':')[0]
- const type=({tea:'cup',desk:'key',toggle:'phone',portal:'portal',bed:'door',study:'door',city:'door',living:'door',bath:'door',stamp:'paper',shelf:'paper',volume:'paper',reader:'paper',pay:'paper',archive:'paper',library:'paper',shop:'paper',letter:'paper',reward:'lock',buy:'lock',equip:'lock',training:'paper',launch:'paper'})[k]||(/^(wear-|where-|gear)/.test(k)?'lock':'tap')
+ const type=venues.has(k)||k==='visit'?'door':({tea:'cup',desk:'key',toggle:'phone',portal:'portal',bed:'door',study:'door',city:'door',living:'door',bath:'door',stamp:'paper',shelf:'paper',volume:'paper',reader:'paper',pay:'paper',archive:'paper',library:'paper',shop:'paper',letter:'paper',reward:'lock',buy:'lock',equip:'lock',training:'paper',launch:'paper'})[k]||(/^(wear-|where-|gear)/.test(k)?'lock':'tap')
  if(k!=='audio')material(type)
  const source=relative(b),before=[state.coins,state.tech,state.cash]
  const volume=b.querySelector('.volume')

@@ -1,0 +1,28 @@
+/* Keep the location name and exit inside the HUD, and the counters on the illustration. */
+.venueView .venuePins{position:absolute;inset:0;pointer-events:none}
+.venueView .venuePins button{pointer-events:auto}
+.venueView .venueName{
+ position:absolute;left:0;top:7.6rem;display:flex;align-items:center;gap:.93rem;
+ padding:.85rem 4.5rem .82rem 2.28rem;color:#fff;pointer-events:none;
+ background:linear-gradient(104deg,#0b213fef 18%,#133d6ae8 80%,#245e96cf 80%,#1c4161ba 84%,transparent 84%);
+ filter:drop-shadow(0 .28rem .35rem #0e25475c);
+}
+.venueName:before,.venueName:after{content:"";position:absolute;left:0;bottom:0;height:.12rem;width:78%;background:linear-gradient(90deg,#fff4bd,#ffda84,transparent)}
+.venueName:after{width:2.1rem;height:.25rem;left:auto;right:22%;color:#b9dcf6;background:var(--hatch)}
+.venueName svg,.venueName svg.keyArt{color:#ffe1a3;width:2.25rem;height:2.25rem}
+.venueName small,.venueName strong{display:block;line-height:1.4}
+.venueName small{color:#c5e9ff;font-size:.93rem;letter-spacing:.09em}
+.venueName strong{font-size:1.64rem;font-weight:650;letter-spacing:.12em}
+.venueView .placeBtn.backToCity{min-width:11.6rem;padding-inline:1.3rem 1.6rem}
+.venueView .backToCity:hover>svg{translate:-.32rem 0}
+.venueView .shade{background:linear-gradient(#13284f29,transparent 20%,transparent 72%,#0d2c545e)}
+.venueView .controls:not(.steady) .mark span{animation:land .35s var(--ease) .15s backwards}
+.venueView .controls:not(.steady) .mark:nth-child(4n) span{animation-delay:.23s}
+.venueView .controls:not(.steady) .venueName{animation:placeIn .44s var(--ease) .1s backwards}
+@keyframes placeIn{from{opacity:0;translate:-2.4rem 0}}
+.fitScreen .venueView .venueName{top:max(7.6rem,calc(var(--top) + 6.15rem));padding-left:max(2.2rem,calc(var(--left) + 1rem));padding-right:max(4.5rem,calc(var(--left) * .35 + 4.5rem))}
+.fitScreen .venueView .venuePins{inset:var(--scene-y) 0 auto;height:var(--scene-h)}
+.venueView .venuePins .mark:not(.gold) span{font-size:1.42rem;min-height:3.6rem}
+.venueView .venuePins .mark:not(.gold) em{width:3.46rem;height:3.32rem}
+.venueView .venuePins .mark:not(.gold) svg{width:1.98rem;height:1.98rem}
+@media(prefers-reduced-motion:reduce){.venueView .controls:not(.steady) .venueName,.venueView .controls:not(.steady) .mark span{animation:none}}

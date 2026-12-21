@@ -99,7 +99,10 @@ function services(a,i,m){
  return page(a==='cinema'?'私人影院':'万象展厅',null,rows.length?rows:[line('还没有录像','完成并结算剧本后可在此回顾。','portal','出发')],a==='cinema'?'ARCHIVE':'EXHIBIT / 本机记录')
  }
  if(a==='replay'){const v=logs()[i];return plain(esc(v.world),'REPLAY',list(v.log.map((l,j)=>line('第 '+(j+1)+' 幕',esc(l.act?l.act+' · '+l.feedback:l.text||'已完成'),'','', 'film')))+'<article>'+esc(v.ending)+'　'+esc(v.desc||'')+'</article>')}
- if(a==='museum'||a==='gallery')return page(a==='museum'?'零点博物馆':'私人展廊',null,worlds.map((t,j)=>line(story[j][5]+'核心',t,state.wins.includes(j)?'inspect:'+j:'launch:'+j,state.wins.includes(j)?'鉴赏':'寻找','core')),'COLLECTION')
+ if(a==='museum'||a==='gallery'){
+ const exhibits=worlds.map((t,j)=>line(story[j][5]+'核心',t,state.wins.includes(j)?'inspect:'+j:'launch:'+j,state.wins.includes(j)?'鉴赏':'寻找','core'))
+ return page(a==='museum'?'零点博物馆':'私人展廊',null,a==='museum'?[exhibits[i]]:exhibits,'COLLECTION')
+ }
  if(a==='inspect')return plain(story[i][5]+'核心','COLLECTION','<div class="keepsake" style="background-image:url(assets/world'+i+'.webp)">'+icon('core')+'</div><article>'+story[i][0]+'</article>')
 }
 function dispatch(id){
@@ -108,6 +111,7 @@ function dispatch(id){
  if(dialog==='equipment')return dress(id)
  const refresh=(text='',next=pageUI)=>{save();draw();openUI(next,true);if(text)toast(text)}
  if(rooms[id]&&id!=='hall')return go(id)
+ if(a==='counter'&&venues.has(here))return openUI(id.slice('counter:'.length))
  if(a==='fit'){
   wardrobe();area=i;return wardrobe()
  }
@@ -124,7 +128,7 @@ function dispatch(id){
   if(historyUI.includes('desk')){historyUI=[];openUI('desk',true)}else shut()
   return toast(v?'快捷方式已设置':'已移除')
  }
- if(a==='visit'){if(n==='study')return go(n);locate(n);return openUI(n)}
+ if(a==='visit'&&(n==='study'||venues.has(n)))return go(n)
  if(a==='locate')return locate(n,m)
  if(a==='rest')return toast('休息片刻，精神好多了')
  if(a==='nameOK'){let t=$('#nick').value.trim();if(!t)return toast('请输入昵称');state.nick=t;return refresh('已改名','account')}
@@ -203,7 +207,7 @@ document.addEventListener('keydown',e=>{
  if(dialog==='console')return backUI()
  if(dialog==='equipment')return dress('gear-exit')
  if(phone)return dispatch('toggle')
- if(here!=='study')go(here==='city'?'living':'study')
+ if(here!=='study')go(venues.has(here)?'city':here==='city'?'living':'study')
 })
 document.addEventListener('cityreturn',()=>{
  try{Object.assign(state,JSON.parse(localStorage.getItem(K))||{})}catch{}

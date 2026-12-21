@@ -37,20 +37,26 @@ function cityMap(){
  return open+shutPins+'<div class="district">'+district.map((t,i)=>btn('zone:'+i,t,block===i?'sel':'')).join('')+'</div>'
 }
 function draw(){
- const city=here==='city'
+ const city=here==='city',inside=venues.has(here)
  const fullLabel=gameDisplay.active()?'退出全屏':'全屏'
  const expand=btn('expand','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path d="M6 9V6h3m6 12h3v-3"/></svg><span class="expandWord">'+fullLabel+'</span>','expand',fullLabel)
  const tools='<div class="tools row citySettings">'+expand+btn('prefs',keyArt('gear')+'系统设置','','系统设置')+'</div>'
  const who=btn('account','<i>'+face()+'</i><span><b>'+user()+'</b><small>UID '+state.uid+'</small></span>'+icon('down'),'identity')
  const top='<header>'+linework+who+'<div class="wallet">'+badge()+'</div>'+tools+'</header>'
  const left=btn('status',keyArt('status')+'<span><small>LV. '+String(level()).padStart(2,'0')+'　'+rank()+'</small><b>角色状态</b></span>'+badgeRail()+icon('go'),'statusBtn')
- const place=btn(city?'map':'rooms',keyArt(city?'nav':'room')+'<span><small>'+(city?'零界市':'奇点公寓')+'</small><b>'+(city?district[block]:rooms[here][0])+'</b></span>'+icon('down'),'placeBtn')
- const mini=city?[['study','回家','home'],['goals','目标','goal']]:here==='study'?[['shelf','书架','book'],['vault','工作室','grid']]:[['study','活动厅','home'],['shelf','书架','book']]
+ const place=inside?venueBack():btn(city?'map':'rooms',keyArt(city?'nav':'room')+'<span><small>'+(city?'零界市':'奇点公寓')+'</small><b>'+(city?district[block]:rooms[here][0])+'</b></span>'+icon('down'),'placeBtn')
+ const mini=city||inside?[['study','回家','home'],['goals','目标','goal']]:here==='study'?[['shelf','书架','book'],['vault','工作室','grid']]:[['study','活动厅','home'],['shelf','书架','book']]
  const tail='<div class="dock"><div class="minibar">'+mini.map(([id,t,g])=>btn(id,id==='shelf'?keyArt('shelf'):id==='vault'?keyArt('work'):icon(g),'',t)).join('')+'</div>'+btn('toggle',keyArt('term')+'<span><small>TERMINAL</small>数据终端</span>','dockmain '+(!state.readMail?'dot':''))+'</div>'
  const taskBtn=here==='study'?btn('guide',keyArt('guide')+(state.hall?'委托指南':'新手指引'),'hints'):here==='living'?btn('invite',icon('person')+'邀请参观','hints'):here==='bed'?btn('looks',icon('person')+'外观','hints'):''
- mountRoom(top+(city?cityMap():interior())+'<footer><div class="row hudL">'+left+place+'</div>'+taskBtn+(phone?'':tail)+'</footer>'+(phone?terminal():''))
+ mountRoom(top+(city?cityMap():inside?venueScene():interior())+'<footer><div class="row hudL">'+left+place+'</div>'+taskBtn+(phone?'':tail)+'</footer>'+(phone?terminal():''))
 }
-function go(dest){close();here=dest;phone=false;editSlots=false;historyUI=[];focusPlace='';focusLabel='';block=0;save();draw()}
+function go(dest){
+ const districtToShow=dest==='city' ? venues.get(here)?.zone : null
+ clearTimeout(timer);$('#toast').className=''
+ close();here=dest;phone=false;editSlots=false;historyUI=[]
+ focusPlace='';focusLabel='';block=districtToShow??0
+ save();draw()
+}
 function locate(id,label=''){
  const spot=spots.find(t=>t[0]===id)
  if(!spot)return

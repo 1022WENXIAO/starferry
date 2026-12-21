@@ -1,4 +1,4 @@
-import {muted} from './music.js'
+import {muted} from './music.js?v=paper3'
 let audio
 export function note(freq,len=.26,gain=.045,delay=0,end=freq){
  if(muted)return
@@ -10,7 +10,7 @@ export function note(freq,len=.26,gain=.045,delay=0,end=freq){
 const ease=u=>u*u*(3-2*u),clamp=x=>Math.min(1,Math.max(0,x)),wait=ms=>new Promise(r=>setTimeout(r,ms))
 export async function project(i,world,show,headset){
  const root=document.querySelector('#game'),screenArea=document.querySelector('#view'),fx=document.querySelector('#fx'),flash=document.querySelector('#flash')
- const ctx=fx.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)'),voices=[392,493.88,587.33]
+ const ctx=fx.getContext('2d'),reduce=document.body.classList.contains('lowMotion')?{matches:true}:matchMedia('(prefers-reduced-motion: reduce)'),voices=[392,493.88,587.33]
  if(!ctx||!flash.animate){show();return}
  root.classList.add('busy')
  const entering=i>=0,x0=screenArea.querySelector('.welcome')?.69:entering?.22+.28*i:.694,y0=screenArea.querySelector('.welcome')?.32:entering?.48:.32,colors=['#8ee2ff','#ffad66','#d590ff']

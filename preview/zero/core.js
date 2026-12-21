@@ -57,9 +57,12 @@ const bar=(items,ix,a)=>'<div class="ubar">'+items.map((t,i)=>uiBtn('tab:'+a+':'
 const titleOf=id=>[...systems,...spots].find(s=>s[0]===id)?.[1]
 function shell(title,en,html,badge='',cls=''){
  if(!dialog)active=document.activeElement
+ const inPanel=dialog==='console'
  dialog='console';stage.inert=true;veil.className='open'
  veil.innerHTML='<section class="console '+cls+'" aria-label="'+title+'"><div class="chead">'+(historyUI.length?btn('uiBack',icon('back'),'sq','上一级'):'')+'<h2>'+title+'</h2><small>'+en+'</small><div class="cend">'+badge+btn('uiExit',icon('x'),'sq','关闭')+'</div></div><div class="cbody">'+html+'</div></section>'
 
+ veil.querySelector('.console').dataset.page=pageUI.split(':')[0]
+ if(inPanel)veil.querySelector('.console').classList.add('within')
  const helper=['bureau','library','market'].indexOf(pageUI.split(':')[0])
  if(helper>=0){
   const n=['白芷','季弦','阿澄'][helper]
@@ -91,7 +94,7 @@ const owns=id=>id<3?state.books.includes(id):remaining(id)>0
 const cost=(i,long)=>i<3?[20,25,30][i]:long?24:6
 function cover(i){
  const [t,cat,ic]=titles[i]
- return '<div class="volume v'+i+'"><small>SF　/　0'+(i+1)+'　'+cat+'</small><div class="vorbit">'+icon(ic)+'</div><strong>'+t+'</strong><em>'+(titles[i][5]||'STARFERRY')+'</em></div>'
+ return '<div class="volume v'+i+'">'+(owns(i)?'<i class="ribbon">'+icon('check')+'</i>':'')+'<small>SF　/　0'+(i+1)+'　'+cat+'</small><div class="vorbit">'+icon(ic)+'</div><strong>'+t+'</strong><em>'+(titles[i][5]||'STARFERRY')+'</em></div>'
 }
 function reading(a,n,m){
  const i=+n||0,b=titles[i],back=a==='shelf'

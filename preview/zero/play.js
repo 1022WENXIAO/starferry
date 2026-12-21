@@ -68,11 +68,11 @@ function services(a,i,m){
 
  if(a==='invite'||a==='looks')return plain(a==='invite'?'邀请好友参观':'切换外观','COMING SOON',notice('暂未开放'))
  if(a==='archive')return page('票根册',null,logs().map((t,k)=>line(esc(t.world),esc(t.ending),'replay:'+k,'回顾','ticket')),'TICKETS',state.hall?stub('时空管理中心',1,'已登记'):action('visit:bureau','领取见习凭证'))
- if(a==='portal')return page('传送门',null,[...(films().run?[line('继续上次剧本',esc(films().run.w.title),'resume','继续','play')]:[]),practice,...formal,line('星幕放映厅','原版检票、剧本与票根册','classic','打开','film')],'PORTAL / 01')
+ if(a==='portal')return portalMenu()
  if(a==='bureau')return page('时空管理中心',['报到','官方活动','管理局委托','跨世界悬赏','玩家悬赏','固定任务'],[
  [line('白芷 · 登记员',state.hall?'权限等级 '+(1+state.wins.length)+'　/　每首次通关一个世界提升一级':'第一次来零界市？请先在这里登记。','pass',state.hall?'查看凭证':'报到','person')],
  [donate,line('星轨补给','见习旅客免费礼包','charge','查看')],formal,[job(2)],[job(3)], [job(0),job(1),line('离线巡查','每日、每周、活动　/　离线抽卡','patrol','抽取')]][i],'BUREAU')
- if(a==='pass')return plain('见习登记','BUREAU / ZERO',stub('时空管理中心',1,state.hall?'已登记':'')+action(state.hall?'bureau:2':'stamp',state.hall?'领取委托':'盖章报到'))
+ if(a==='pass')return credential()
  if(a==='patrol')return page('离线巡查',['日常','周常','活动'],state.rounds?.[i+':'+(i===1?period(1):period(0))]?[line('本期已完成','下期刷新后可重新抽取')]:state.card?.[i]==null?[line('今日巡查','不消耗模型额度，按游戏时间刷新','drawCard:'+i,'抽取')]:[line(['帮走失的乘客找到车站','守住即将熄灭的灯塔','把遗失的书送到图书馆'][state.card[i]],'选择携带的技能协助市民',null,'技巧值 +5'),...state.skills.filter(k=>k!=null).map(k=>line(skills[k],'以此技能处理','resolve:'+i,'使用'))],'OFFLINE / 01',state.skills.some(t=>t!=null)?'':action('status','先装备技能'))
  if(a==='goals')return page('零点目标',['日常','周常','悬赏','委托','手册','帮助','百科','图鉴'],[[job(0)],[job(1)],[job(2),job(3)],[job(4),line('固定任务','离线巡查','patrol','前往')],[line('旅客手册','从活动厅开始','guide','查看')],[line('自选快捷位','点击空格添加，铅笔可编辑。'),line('游戏时间','右上角暂停或加速。弹窗和离线时暂停。')],[line('三种货币','奉献值订阅，技巧值兑换，奇点币交易。')],worlds.map((t,k)=>line(story[k][5]+'核心',t,null,state.wins.includes(k)?'已收藏':'未获得','core'))][i],'GOALS')
  if(a==='news')return page('时空资讯',['活动','公告','邮箱'+(state.readMail?'':' •')],[[donate],[line('零界市开放','核心区、交易区和社区展览可前往。','city','去看看')],[line('给新来的你','登记员白芷 · '+(state.readMail?'已读':'未读'),'letter','阅读','inbox')]][i],'NEWS')
@@ -127,7 +127,7 @@ function dispatch(id){
   const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify({apartment:state,screening:films()})],{type:'application/json'}));link.download='Starferry-'+state.uid+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);return
  }
  if(a==='gift'){if(state.gift)return;state.gift=true;state.coins+=30;state.tech+=10;state.cash+=20;return refresh('已领取试玩补给')}
- if(a==='stamp'){state.hall=true;state.stamp=true;return refresh('权限已开启','pass')}
+ if(a==='stamp'){state.hall=true;state.stamp=true;return refresh('','pass')}
  if(a==='pay'){pay(i,j);return draw()}
  if(a==='reader'&&owns(i)){state.lastRead=period(0);save()}
  if(a==='donate'){
@@ -181,19 +181,14 @@ function dispatch(id){
  }
  if(['classic','training','launch','resume'].includes(a)){
   if(films().run&&a!=='resume')return plain('上次剧本尚未结束','RESUME',list([line(esc(films().run.w.title),'先继续或在剧本内退出，再选择新剧本。','resume','继续')]))
-  save();location.assign('screening.html?via='+(a==='launch'?i:a));return
+  save();launchLight('screening.html?via='+(a==='launch'?i:a));return
  }
  openUI(id)
-}
-let audio
-function chime(){
- if(!state.volume)return
- try{audio??=new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=720;g.gain.value=.028;g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.082);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.09)}catch{}
 }
 document.addEventListener('click',e=>{
  if(e.target===veil)return shut()
  const b=e.target.closest('button[data-id]');if(!b||b.disabled)return
- chime();dispatch(b.dataset.id)
+ playTouch(b,b.dataset.id)
 })
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape')return

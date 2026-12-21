@@ -1,5 +1,6 @@
 let ctx,bus,fx,next,step=0,playing=false
 export let muted=false
+export function setMuted(value){muted=!!value}
 const tune=[[50,57,62,66,69,76],[45,52,61,64,69,73],[47,54,62,66,71,78],[43,50,59,62,69,74],[40,47,55,59,66,71],[42,49,57,61,66,73],[43,50,59,62,66,74],[45,52,59,64,69,76]]
 function tone(m,t,v,d,b,type='sine'){
  const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12)

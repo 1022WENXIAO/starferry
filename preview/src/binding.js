@@ -1,5 +1,5 @@
-import {foley} from './music.js'
-const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
+import {foley} from './music.js?v=paper3'
+const reduce=()=>document.body.classList.contains('lowMotion')||matchMedia('(prefers-reduced-motion:reduce)').matches
 const wait=t=>new Promise(done=>setTimeout(done,t))
 export const serial=n=>'SF '+String(n).padStart(6,'0')
 export function install(root){

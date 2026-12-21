@@ -1,9 +1,9 @@
-import {install,serial,punch,ticketFace,coast} from './src/binding.js'
-import {foley} from './src/music.js'
+import {install,serial,punch,ticketFace,coast} from './src/binding.js?v=paper3'
+import {foley} from './src/music.js?v=paper3'
 import {fresh,worlds,stats,config,level,values,begin,check,choose,settle,buy,ledger,cleared,discovered,updatePreview,unlock,today} from './src/story.js'
 import {icon as I} from './src/icons.js'
-import {sound,muted,ambience} from './src/music.js'
-import {project,note} from './src/projector.js'
+import {sound,muted,ambience,setMuted} from './src/music.js?v=paper3'
+import {project,note} from './src/projector.js?v=paper3'
 const $=s=>document.querySelector(s), view=$('#view'),overlay=$('#overlay'),key='starferry-paper-test'
 let p=fresh(),panel='',timer,local=true,busy=false,draft=null,tab=0,live=false,useAI=false
 try{p=JSON.parse(localStorage.getItem(key))||p}catch{local=false}
@@ -13,6 +13,8 @@ const cityKey='starferry-zero-v1'
 function cityState(){try{return JSON.parse(localStorage.getItem(cityKey))}catch{return null}}
 const city=cityState()
 if(city&&via){
+ setMuted(city.volume===false)
+ document.body.classList.toggle('lowMotion',!!city.reduce)
  p.coins=city.tech
  p.name=city.nick
  p.cityAttrs=city.attrs
@@ -575,7 +577,7 @@ async function act(k,free){
  e.feedback=String(data.text).slice(0,55)
  if(Number.isSafeInteger(data.tokens)&&data.tokens>0)r.usage=(r.usage||0)+data.tokens
  }catch{useAI=false;toast('主持连接中断，已接续离线剧情')}
- }else await new Promise(ok=>setTimeout(ok,r.guide&&r.step===1&&!matchMedia('(prefers-reduced-motion: reduce)').matches?1320:230))
+ }else await new Promise(ok=>setTimeout(ok,r.guide&&r.step===1&&!city?.reduce&&!matchMedia('(prefers-reduced-motion: reduce)').matches?1320:230))
  busy=false;render()
 }
 
@@ -633,7 +635,7 @@ function action(a){
  if(a==='firstKey'||a==='enter')return pressReturn(a)
  if(['first','skipFirst','radio','ack','higher','lower','bypass'].includes(a)){if(!['lower','higher'].includes(a))sound('quiet',false);return introAction(a)}
  sound(a==='start'?'go':a,!!p.run)
- if(a==='mute'){let b=$('[data-a=mute]');b.innerHTML=I(muted?'mute':'sound');b.title=b.ariaLabel=muted?'开启声音':'关闭声音';return}
+ if(a==='mute'){if(city&&via){city.volume=!muted;save()}let b=$('[data-a=mute]');b.innerHTML=I(muted?'mute':'sound');b.title=b.ariaLabel=muted?'开启声音':'关闭声音';return}
  if(a==='closeReceipt'||a==='close'||a==='cancel')return close()
  if(a==='ai'){useAI=!useAI;close();toast(useAI?'已启用 AI 主持':'已切换为离线主持');return}
 

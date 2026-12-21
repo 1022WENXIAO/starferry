@@ -25,7 +25,7 @@ function marker(id,t,g,x,y,w,h,c=''){
 function interior(){
  const back=marker('study','活动厅','back',8.5,45,11,55)
  switch(here){
- case 'study':return marker('bed','卧室','bed',9.4,45,11,53)+marker('living','客厅','go',93.5,46,12,57,'blue')+marker('portal','传送门','ring',73.6,35,13,21,'gold')+btn('desk','<span>个人电脑</span>','scmd')
+ case 'study':return marker('bed','卧室','bed',9.4,45,11,53)+marker('living','客厅','go',93.5,46,12,57,'blue')+marker('portal','传送门','ring',73.6,35,13,21,'gold')+btn('desk',screen,'scmd')
  case 'bed':return back+marker('rest','休息','watch',50,69,44,32)+marker('shelf','书架','book',91,39,14,46,'blue')
  case 'bath':return back
  case 'living':return back+marker('city','出门','go',86,46,14,52,'blue')
@@ -46,7 +46,7 @@ function draw(){
  const mini=city?[['study','回家','home'],['goals','目标','goal']]:here==='study'?[['shelf','书架','book'],['vault','工作室','grid']]:[['study','活动厅','home'],['shelf','书架','book']]
  const tail='<div class="dock"><div class="minibar">'+mini.map(([id,t,g])=>btn(id,icon(g),'',t)).join('')+'</div>'+btn('toggle',icon('phone')+'数据终端','dockmain '+(!state.readMail?'dot':''))+'</div>'
  const taskBtn=here==='study'?btn('guide',icon('flag')+(state.hall?'委托指南':'新手指引'),'hints'):here==='living'?btn('invite',icon('person')+'邀请参观','hints'):here==='bed'?btn('looks',icon('person')+'外观','hints'):''
- stage.innerHTML='<div class="seaview '+(city?'cityview':'')+'"><div class="bg" style="background-image:url('+art[here]+')"></div><div class="shade"></div>'+top+(city?cityMap():interior())+'<footer><div class="row hudL">'+left+place+'</div>'+taskBtn+(phone?'':tail)+'</footer>'+(phone?terminal():'')+'</div>'
+ mountRoom(top+(city?cityMap():interior())+'<footer><div class="row hudL">'+left+place+'</div>'+taskBtn+(phone?'':tail)+'</footer>'+(phone?terminal():''))
 }
 function go(dest){close();here=dest;phone=false;editSlots=false;historyUI=[];focusPlace='';focusLabel='';block=0;save();draw()}
 function locate(id,label=''){

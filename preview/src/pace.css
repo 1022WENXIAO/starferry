@@ -1,0 +1,13 @@
+.stage .pace{position:absolute;left:10.2rem;display:flex;align-items:center;color:#ffedd0;background:#10223bec;border:1px solid #edd09d91;clip-path:polygon(0 .6rem,.6rem 0,100% 0,100% calc(100% - .6rem),calc(100% - .6rem) 100%,0 100%)}
+.pace button,.pace output{height:3.32rem;display:grid;place-items:center;min-width:4rem;padding:0 .62rem;font-size:1.19rem;color:inherit;font-weight:600}
+.pace button[aria-pressed=true]{background:#fbe7bc;color:#1c324a}
+.pace button:hover,.pace button:focus-visible{box-shadow:inset 0 -.22rem #fab95a}
+.pace output{font:600 1.22rem Consolas,monospace;background:linear-gradient(90deg,#f2cd89 var(--fill),#6c7687 var(--fill)) left bottom/100% .22rem no-repeat}
+.pace [data-a=paceRate]{font:600 1.33rem Consolas,monospace;min-width:3.5rem;border-left:1px solid #d6bf9545}
+.spot button.signal:before{background:#18334ff2;border-color:#ffe3a2}
+.spot button.signal i{color:#1b2a47;background:#ffdf92;box-shadow:0 0 1.35rem .42rem #ffbd4ba8}
+.spot button.signal small{position:absolute;top:100%;left:50%;translate:-50% 0;padding:.22rem .72rem;background:#ffe6b6;color:#182845;text-shadow:none;white-space:nowrap;font:600 1.13rem/1.4 "Microsoft YaHei",sans-serif;letter-spacing:.06em}
+.stage .actions .choices button:not(.free) em{display:grid;gap:.1rem;text-align:right;line-height:1.26;font-size:1.13rem}
+.stage .actions .choices button em small{font-size:.98rem;letter-spacing:.04em}
+.stage .actions .choices button:not(.free) span{line-height:1.26}
+@media(pointer:coarse){.pace button,.pace output{height:3.9rem;font-size:1.32rem}.stage .actions .choices button:not(.free) em{font-size:1.23rem}.stage .actions .choices button em small{font-size:1.16rem}}

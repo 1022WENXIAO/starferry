@@ -2,8 +2,18 @@
 kit.push(['full','头','全整','全覆面具','445 45 215 217','<path d="M457 86 Q529 36 614 88 L592 194 L530 244 L470 189Z" fill="#243650" stroke="#f7da97" stroke-width="4"/><path d="M478 129L518 147M586 129L548 147M532 123V207" stroke="#e9c875" stroke-width="7"/>'])
 const weapons={'折光刃':'持械 · 单手','星轨弓':'远程 · 双手','短杖':'持械 · 单手'}
 const skills=['洞察','交涉','追踪','护盾','急救','破译','隐匿','格挡','闪避','采集','校准','共鸣','分析','凝神']
-const attrNames=['学识','洞察','共情','敏捷','力量'],specNames=['探索','交涉','战斗']
+const attrNames=['学识','洞察','共情','敏捷','力量'],specNames=ZeroRules.names
 const inv=()=>state.bag
+const beaconNote='制造样品，可出售或拆解，暂无剧本用途'
+function passiveStats(){
+ const rows=specNames.map((name,i)=>{
+  const xp=state.spec[i],full=xp>=ZeroRules.cap
+  const indices=attrNames.map((_,k)=>k).filter(k=>ZeroRules.attributes[k]===i)
+  const scale=ZeroRules.specialty(state.spec,indices[0]).factor.toFixed(2)
+  return '<div class="passiveRow"><div><strong>'+name+' <b>×'+scale+'</b></strong><p>'+indices.map(k=>attrNames[k]).join('、')+'　·　经验 '+xp+'</p></div>'+(full?'<em>已满级</em>':btn('train:'+i,'提升','ua'))+'</div>'
+ }).join('')
+ return '<div class="passives"><h3>行为专精 <small>全部生效</small></h3><p>按行动属性自动匹配，不占技能槽。</p>'+rows+'<p>每次消耗 5 技巧值，增加 10 经验。<br>每 10 经验提高 0.10 倍，上限 ×1.50。</p></div>'
+}
 const cargo=(t,g)=>'<b>'+glyphFor(t,g)+'</b><span>'+t+'</span>'
 const cash=()=>assets().map(([g,t,n])=>t+' '+n).join('　/　')
 const plain=(title,code,body,badge='')=>shell(title,code,body,badge,'mid')
@@ -14,17 +24,17 @@ function character(a,i){
  if(a==='skill')return plain('技能槽 '+(i+1),'SKILL / 14',tiles(skills.map((t,j)=>['setskill:'+i+':'+j,t+(state.skills.includes(j)?' · 已用':''),'star']))+btn('setskill:'+i+':-1','清空此格','lightbtn'))
  if(a==='item'){
  const t=inv()[i]
- return plain(t,'BAG / '+(i+1),list([line('随身物品',weapons[t]||'材料或消耗品','store:'+i,'存入仓库','grid'),...(weapons[t]?[0,1].map(j=>line(['左手','右手'][j],'装备后依然占用行囊格','equip:'+j+':'+i,'使用')):t==='薄荷糖'?[line('清新薄荷','使用后获得 5 点专精经验','eat:'+i,'使用')]:[])]))
+ return plain(t,'BAG / '+(i+1),list([line('随身物品',weapons[t]||(t==='信标'?beaconNote:'材料或消耗品'),'store:'+i,'存入仓库','grid'),...(weapons[t]?[0,1].map(j=>line(['左手','右手'][j],'装备后依然占用行囊格','equip:'+j+':'+i,'使用')):t==='薄荷糖'?[line('清新薄荷','使用后获得 5 点探索专精经验','eat:'+i,'使用')]:[])]))
  }
  const portrait='<div class="silhouette"><svg class="fitFigure" viewBox="0 0 1024 1536"><use href="#dollBase"/>'+equipList().map(t=>t[5]).join('')+'</svg></div>'
  if(a==='stats'){
  const left=level()+2-state.attrs.reduce((a,b)=>a+b,0)
- return shell(user()+' · '+rank(),'02 / 属性','<div class="sheetrow">'+portrait+'<div><h3>Lv. '+level()+'　'+rank()+'</h3><p>升级经验 '+((state.xp+(films().xp||0))%100)+' / 100　·　可分配 '+left+' 点</p>'+list(attrNames.map((t,k)=>line(t,'基础 '+([5,6,5,4,4][k]+(films().bonus?.[k]||0))+'　+ '+state.attrs[k],left?'add:'+k:null,'加点')))+ '</div><div><h3>技能专精</h3><p>每次使用 5 技巧值提升 10 经验</p>'+list(specNames.map((t,k)=>line(t,'经验 '+state.spec[k],'train:'+k,'兑换','medal')))+'<p>已携带 '+state.skills.filter(v=>v!=null).length+' 项技能　·　行囊 '+inv().length+'/10</p></div></div>',tabs)
+ return shell(user()+' · '+rank(),'02 / 属性','<div class="sheetrow">'+portrait+'<div><h3>Lv. '+level()+'　'+rank()+'</h3><p>升级经验 '+((state.xp+(films().xp||0))%100)+' / 100　·　可分配 '+left+' 点</p>'+list(attrNames.map((t,k)=>line(t,'基础 '+([5,6,5,4,4][k]+(films().bonus?.[k]||0))+'　+ '+state.attrs[k],left>0?'add:'+k:null,left>0?'加点':'')))+ '</div>'+passiveStats()+'</div>',tabs,'wide')
  }
  const slots=areas.map((t,k)=>btn('fit:'+k,gearIcon(glyphs[k])+'<b>'+t+'</b><span>'+ (equipList().filter(g=>g[1]===t).map(g=>g[3]).join('、')||'未穿戴')+'</span>'+icon('go'),'part'+(equipList().some(g=>g[1]===t)?' worn':''))).join('')
  const hands=state.hands.map((t,k)=>btn('hand:'+k,['左手','右手'][k]+' · '+(t||'赤手'),'lightbtn')).join('')
  const grid=(len,key,items,cls)=>'<div class="slots '+cls+'">'+Array.from({length:len},(_,j)=>items[j]?btn(key+':'+j,cargo(items[j],key==='skill'?'star':weapons[items[j]]?'ring':'core'),'filled'+(key==='item'&&state.hands.includes(items[j])&&items.indexOf(items[j])===j?' held':'')):key==='skill'?btn('skill:'+j,icon('plus')):'<div></div>').join('')+'</div>'
- return shell(user()+' · '+rank(),'01 / 状态','<div class="load"><div><small>装备 · 配饰　/　07</small>'+slots+'<div class="hands">'+hands+'</div></div>'+portrait+'<div><small>技能卡　/　14</small>'+grid(14,'skill',state.skills.map(k=>skills[k]),'skills')+'<small>随身行囊　/　'+inv().length+' OF 10</small>'+grid(10,'item',inv(),'bag')+'<p>武器保留在行囊中，双手武器同时占用左右手。</p>'+btn('vault','整理仓库　'+icon('go'),'lightbtn')+'</div></div>',tabs,'wide')
+ return shell(user()+' · '+rank(),'01 / 状态','<div class="load"><div><small>装备 · 配饰　/　07</small>'+slots+'<div class="hands">'+hands+'</div></div>'+portrait+'<div><small>巡查技能卡　/　14</small>'+grid(14,'skill',state.skills.map(k=>skills[k]),'skills')+'<small>随身行囊　/　'+inv().length+' OF 10</small>'+grid(10,'item',inv(),'bag')+'<p>武器保留在行囊中，双手武器同时占用左右手。</p>'+btn('vault','整理仓库　'+icon('go'),'lightbtn')+'</div></div>',tabs,'wide')
 }
 function systemPage(a,i,m){
  const panel=(t,content,code='SYSTEM')=>{plain(t,code,content);return true}
@@ -52,14 +62,14 @@ function systemPage(a,i,m){
 }
 const wares=['星砂','薄荷糖','信标','折光刃','星轨弓'],prices=[5,8,14,24,35]
 const tasks=['每日阅读','每周穿越','潮汐观测','长安来信','霓虹终站']
-const period=i=>i<2?Math.floor(state.minutes/(1440*(i?7:1))):0
+const period=ZeroRules.period
 const done=i=>i===0?state.lastRead===period(0):i===1?state.lastTrip===period(1):state.wins.includes(i-2)
 const job=i=>{
  const claimed=state.missions[i]===period(i)
  return line(tasks[i],['读一本已订购或租阅的书','通关一次正式剧本',...worlds][i]+'　·　奉献值 +10',claimed?null:done(i)?'reward:'+i:!i?'shelf':i===1?'portal':'launch:'+(i-2),claimed?'已领取':done(i)?'领取':'前往','flag')
 }
 const unique=a=>[...new Set(a)]
-const group=(arr,op,label)=>unique(arr).map(t=>line(t,'持有 '+arr.filter(q=>q===t).length+' 件',op+':'+arr.indexOf(t),label,'core'))
+const group=(arr,op,label)=>unique(arr).map(t=>line(t,'持有 '+arr.filter(q=>q===t).length+' 件'+(t==='信标'?' · '+beaconNote:''),op+':'+arr.indexOf(t),label,'core'))
 function services(a,i,m){
  const page=(name,labels,rows,sub='CITY',extra='')=>shell(name,sub,(labels?bar(labels,i,a):'')+list(rows)+extra,'','shortUI')
  const donate=line('五湖四海捐书会','季弦 · 让更多人听见你的故事','visit:library','去图书馆','book')
@@ -73,17 +83,17 @@ function services(a,i,m){
  [line('白芷 · 登记员',state.hall?'权限等级 '+(1+state.wins.length)+'　/　每首次通关一个世界提升一级':'第一次来零界市？请先在这里登记。','pass',state.hall?'查看凭证':'报到','person')],
  [donate,line('星轨补给','见习旅客免费礼包','charge','查看')],formal,[job(2)],[job(3)], [job(0),job(1),line('离线巡查','每日、每周、活动　/　离线抽卡','patrol','抽取')]][i],'BUREAU')
  if(a==='pass')return credential()
- if(a==='patrol')return page('离线巡查',['日常','周常','活动'],state.rounds?.[i+':'+(i===1?period(1):period(0))]?[line('本期已完成','下期刷新后可重新抽取')]:state.card?.[i]==null?[line('今日巡查','不消耗模型额度，按游戏时间刷新','drawCard:'+i,'抽取')]:[line(['帮走失的乘客找到车站','守住即将熄灭的灯塔','把遗失的书送到图书馆'][state.card[i]],'选择携带的技能协助市民',null,'技巧值 +5'),...state.skills.filter(k=>k!=null).map(k=>line(skills[k],'以此技能处理','resolve:'+i,'使用'))],'OFFLINE / 01',state.skills.some(t=>t!=null)?'':action('status','先装备技能'))
- if(a==='goals')return page('零点目标',['日常','周常','悬赏','委托','手册','帮助','百科','图鉴'],[[job(0)],[job(1)],[job(2),job(3)],[job(4),line('固定任务','离线巡查','patrol','前往')],[line('旅客手册','从活动厅开始','guide','查看')],[line('自选快捷位','点击空格添加，铅笔可编辑。'),line('游戏时间','右上角暂停或加速。弹窗和离线时暂停。')],[line('三种货币','奉献值订阅，技巧值兑换，奇点币交易。')],worlds.map((t,k)=>line(story[k][5]+'核心',t,null,state.wins.includes(k)?'已收藏':'未获得','core'))][i],'GOALS')
+ if(a==='patrol')return page('离线巡查',['日常','周常','活动'],state.rounds?.[i+':'+(i===1?period(1):period(0))]?[line('本期已完成','下期刷新后可重新抽取')]:state.card?.[i]==null?[line('今日巡查','不消耗模型额度，按本地日期刷新','drawCard:'+i,'抽取')]:[line(['帮走失的乘客找到车站','守住即将熄灭的灯塔','把遗失的书送到图书馆'][state.card[i]],'选择携带的技能协助市民',null,'技巧值 +5'),...state.skills.filter(k=>k!=null).map(k=>line(skills[k],'以此技能处理','resolve:'+i,'使用'))],'OFFLINE / 01',state.skills.some(t=>t!=null)?'':action('status','先装备技能'))
+ if(a==='goals')return page('零点目标',['日常','周常','悬赏','委托','手册','帮助','百科','图鉴'],[[job(0)],[job(1)],[job(2),job(3)],[job(4),line('固定任务','离线巡查','patrol','前往')],[line('旅客手册','从活动厅开始','guide','查看')],[line('自选快捷位','点击空格添加，铅笔可编辑。'),line('剧本节奏','进入官方剧本后，可切换回合制和即时模式。'),line('行为专精','探索、交涉、战斗自动参与判定，不占技能槽。')],[line('三种货币','奉献值订阅，技巧值兑换，奇点币交易。')],worlds.map((t,k)=>line(story[k][5]+'核心',t,null,state.wins.includes(k)?'已收藏':'未获得','core'))][i],'GOALS')
  if(a==='news')return page('时空资讯',['活动','公告','邮箱'+(state.readMail?'':' •')],[[donate],[line('零界市开放','核心区、交易区和社区展览可前往。','city','去看看')],[line('给新来的你','登记员白芷 · '+(state.readMail?'已读':'未读'),'letter','阅读','inbox')]][i],'NEWS')
  if(a==='letter'){state.readMail=true;save();return plain('给新来的你','MAIL / 01','<article>窗外列车经过时，抬头看看那座高塔。那里就是时空管理中心。\n\n带上你的票根，我在登记处等你。\n\n—— 白芷</article>'+action('visit:bureau','前往管理中心'))}
  if(a==='social')return page('社交 Online',['NPC 对话','论坛','查找玩家','好友','聊天'],[[line('白芷','请先在管理中心登记。'),line('季弦','欢迎来借书。')],[line('剧本交流区','分享剧情与见闻')],[line('玩家 ID','查找与添加好友')],[line('西橘','示例好友 · 离线')],[line(['世界频道','组队频道','好友频道'][+m||0],'暂未开放发言')]][i],'PREVIEW / 暂未开放',i===4?tiles(['世界','组队','好友'].map((t,j)=>['social:4:'+j,t,'chat'])):i===2?'<input disabled placeholder="输入玩家 ID">':'')
  if(a==='market'||a==='exchange'){
  const market=a==='market',sell=!market&&i===1
- const rows=sell?unique(state.stock).map(t=>line(t,'售价 '+Math.floor(prices[wares.indexOf(t)]/2)+' 奇点币','sell:'+wares.indexOf(t),'出售','swap')):market&&i?[line('星砂 × 2','兑换信标 × 1','craft','兑换','swap')]:wares.map((t,j)=>line(t,prices[j]+(market?' 技巧值':' 奇点币'),'buy:'+j+':'+(market?0:1),market?'兑换':'购买','shop'))
+ const rows=sell?unique(state.stock).map(t=>line(t,'售价 '+Math.floor(prices[wares.indexOf(t)]/2)+' 奇点币','sell:'+wares.indexOf(t),'出售','swap')):market&&i?[line('星砂 × 2','兑换信标 × 1 · 制造样品','craft','兑换','swap')]:wares.map((t,j)=>line(t,prices[j]+(market?' 技巧值':' 奇点币')+(t==='信标'?' · '+beaconNote:''),'buy:'+j+':'+(market?0:1),market?'兑换':'购买','shop'))
  return page(market?'异界集市':'零点商业街',market?['技巧值兑换','道具交换']:['购买','出售仓库物品'],rows,'TRADE','<div class="rline"><p>'+cash()+'</p>'+action('vault','查看仓库')+'</div>')
  }
- if(a==='vault')return page('工作室',['仓库','行囊','制造与处理'],[group(state.stock,'take','携带'),group(inv(),'store','存入'),[line('制造信标','消耗仓库星砂 × 2','craft','制造'),line('拆解信标','返还星砂 × 1','recycle','处理')]][i],'WORKSHOP','<p>行囊 '+inv().length+' / 10　·　仓库 '+state.stock.length+' 件</p>')
+ if(a==='vault')return page('工作室',['仓库','行囊','制造与处理'],[group(state.stock,'take','携带'),group(inv(),'store','存入'),[line('制造信标','消耗星砂 × 2 · 制造后存入仓库','craft','制造'),line('拆解信标','返还星砂 × 1','recycle','拆解')]][i],'WORKSHOP',(i===2?'<p>信标仅用于演示制作与交易，暂无剧本用途。</p>':'')+'<p>行囊 '+inv().length+' / 10　·　仓库 '+state.stock.length+' 件</p>')
  if(a==='cinema'||a==='exhibit'){
  const rows=logs().map((t,j)=>line(esc(t.world),esc(t.ending),'replay:'+j,'回放','film'))
  return page(a==='cinema'?'私人影院':'万象展厅',null,rows.length?rows:[line('还没有录像','完成并结算剧本后可在此回顾。','portal','出发')],a==='cinema'?'ARCHIVE':'EXHIBIT / 本机记录')
@@ -115,11 +125,7 @@ function dispatch(id){
  }
  if(a==='visit'){if(n==='study')return go(n);locate(n);return openUI(n)}
  if(a==='locate')return locate(n,m)
- if(a==='speed'||a==='pause'){
-  state.move=a==='pause'?(state.move?0:1):state.move===1?2:state.move===2?4:1
-  save();return draw()
- }
- if(a==='rest'){state.minutes+=60;save();draw();return toast('小睡了 60 分钟')}
+ if(a==='rest')return toast('休息片刻，精神好多了')
  if(a==='nameOK'){let t=$('#nick').value.trim();if(!t)return toast('请输入昵称');state.nick=t;return refresh('已改名','account')}
  if(a==='note'){state.feedback??={};state.feedback[i]=$('#report').value;return refresh('已保存至本机','prefs:2')}
  if(a==='audio'||a==='motion'){const k=a==='audio'?'volume':'reduce';state[k]=!state[k];document.body.classList.toggle('still',!!state.reduce);return refresh('已更新')}
@@ -155,10 +161,11 @@ function dispatch(id){
  }
  if(a==='setskill'){state.skills=state.skills.map(v=>v===j?null:v);state.skills[i]=j===-1?null:j;return refresh('技能已更新','status')}
  if(a==='add'&&state.attrs.reduce((a,b)=>a+b,0)<level()+2){state.attrs[i]++;return refresh('属性 +1')}
- if(a==='train'){if(state.tech<5)return toast('技巧值不足');state.spec[i]+=10;state.tech-=5;return refresh('专精经验 +10')}
+ if(a==='train'){if(state.spec[i]>=ZeroRules.cap)return toast('该专精已满级');if(state.tech<5)return toast('技巧值不足');state.spec[i]+=10;state.tech-=5;return refresh(specNames[i]+'专精经验 +10')}
  if(a==='eat'||a==='store'||a==='take'){
   if(a==='take'&&inv().length>=10)return toast('行囊已满')
   const src=a==='take'?state.stock:inv(),t=src[i];if(!t)return
+  if(a==='eat'&&state.spec[0]>=ZeroRules.cap)return toast('探索专精已满级')
   src.splice(i,1)
   if(a==='eat')state.spec[0]+=5
   else if(a==='take')inv().push(t)
@@ -181,7 +188,7 @@ function dispatch(id){
  }
  if(['classic','training','launch','resume'].includes(a)){
   if(films().run&&a!=='resume')return plain('上次剧本尚未结束','RESUME',list([line(esc(films().run.w.title),'先继续或在剧本内退出，再选择新剧本。','resume','继续')]))
-  save();launchLight('screening.html?via='+(a==='launch'?i:a));return
+  save();launchLight('screening.html?via='+(a==='launch'?i:a)+'&v=5');return
  }
  openUI(id)
 }
@@ -197,7 +204,6 @@ document.addEventListener('keydown',e=>{
  if(phone)return dispatch('toggle')
  if(here!=='study')go(here==='city'?'living':'study')
 })
-setInterval(()=>{if(state.move&&!document.hidden&&!dialog){state.minutes+=state.move;document.querySelectorAll('.clock').forEach(t=>t.textContent=clock());save()}},10000)
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('storage',e=>{if(e.key===K&&e.newValue){try{Object.assign(state,JSON.parse(e.newValue));if(!document.hidden&&!dialog)draw()}catch{}}})
 document.body.classList.toggle('still',!!state.reduce)

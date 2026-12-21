@@ -1,6 +1,7 @@
+import {scenePace} from './src/pace.js?v=5'
 import {install,serial,punch,ticketFace,coast} from './src/binding.js?v=paper3'
 import {foley} from './src/music.js?v=paper3'
-import {fresh,worlds,stats,config,level,values,begin,check,choose,settle,buy,ledger,cleared,discovered,updatePreview,unlock,today} from './src/story.js'
+import {fresh,worlds,stats,config,level,values,begin,check,choose,settle,buy,ledger,cleared,discovered,updatePreview,unlock,today} from './src/story.js?v=5'
 import {icon as I} from './src/icons.js'
 import {sound,muted,ambience,setMuted} from './src/music.js?v=paper3'
 import {project,note} from './src/projector.js?v=paper3'
@@ -12,6 +13,8 @@ const via=new URLSearchParams(location.search).get('via')
 const cityKey='starferry-zero-v1'
 function cityState(){try{return JSON.parse(localStorage.getItem(cityKey))}catch{return null}}
 const city=cityState()
+ZeroRules.migrate(city)
+p.citySpec=city?.spec||[0,0,0]
 if(city&&via){
  setMuted(city.volume===false)
  document.body.classList.toggle('lowMotion',!!city.reduce)
@@ -30,6 +33,8 @@ const save=()=>{try{
  }
 }catch{local=false}}
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const factorText=c=>c.specialty+' ×'+c.factor.toFixed(2)
+const diceLine=e=>e.factor==null?String(e.dice):e.dice+' × '+e.factor.toFixed(2)+'（'+esc(e.specialty)+'）= '+e.weighted
 const pad=n=>String(n).padStart(2,'0')
 const art=i=>'url("'+['./assets/world0.webp','./assets/world1.webp','./assets/world2.webp'][i]+'")'
 const button=(a,t,c='',title='')=>`<button type="button" id="btn-${a}" data-a="${a}" class="${c}" ${title?'aria-label="'+title+'" title="'+title+'"':''}>${t}</button>`
@@ -163,6 +168,7 @@ function inspect(j){
 function particles(i){
  return '<div class="breeze band'+i+'">'+Array.from({length:16},(_,k)=>'<i style="left:'+((23*k+5)%96)+'%;animation-delay:-'+(k*3.13%7)+'s;animation-duration:'+(5+(k%6)*1.14)+'s"></i>').join('')+'</div>'
 }
+const pacing=scenePace({getRun:()=>p.run,blocked:()=>busy||!!panel||!!p.lesson,save,notify:toast})
 function dialogue(r){
  const n=r.step,i=r.id,x=reels[i],s=r.w.scenes[n],last=r.log.at(-1),points=x.acts[n],found=findings(r),point=points[prop]
  const spots=points.map(([u,v,name],j)=>{
@@ -171,12 +177,12 @@ function dialogue(r){
  }).join('')
  const opts=[0,1].map(k=>{
   const c=check(p,k),a=s[2+k]
-  return btn('act'+k,'<b>'+String.fromCharCode(65+k)+'</b><span>'+(a[1].startsWith('线索')?'✦ ':'')+esc(a[0])+'</span><em>'+stats[c.stat]+(c.clue?' +1':'')+' · '+Math.round(c.chance*100/6)+'%</em>','ivory choice')
+  return btn('act'+k,'<b>'+String.fromCharCode(65+k)+'</b><span>'+(a[1].startsWith('线索')?'✦ ':'')+esc(a[0])+'</span><em><span>'+stats[c.stat]+(c.clue?' +'+c.clue:'')+' · '+Math.round(c.chance*100/6)+'%</span><small>'+factorText(c)+'</small></em>','ivory choice')
  }).join('')
  const back=point?btn('text','返回剧情　›','goBack'):''
  const talking=point?'<b>'+point[2]+'</b>　'+point[3]:'<b>'+x.name+'</b>　「'+x.lines[n][last?.pass?1:0]+'」'
  const info=point?'已找到线索　·　行动 '+(point[4]?'B':'A')+' 检定 +1':last?btn('roll',(last.pass?'成功':'未通过')+' ›','checkResult')+esc(last.feedback):'目标　'+esc(r.w.goal)
- view.innerHTML='<section class="stage world'+i+'" style="'+tint(i)+'"><div class="setting" style="'+(i===0&&!n?'background-image:var(--night);background-size:cover':sceneStyle(i,n))+'"></div>'+(i===0&&!n?coast():particles(i))+'<div class="atmos"></div><div class="bar">'+btn('leave',icon('back')+'退出放映','back')+'<div class="sceneTitle">'+r.w.title+'　·　'+pad(n+1)+' / 04</div>'+toolsBar()+'</div>'+spots+
+ view.innerHTML='<section class="stage world'+i+'" style="'+tint(i)+'"><div class="setting" style="'+(i===0&&!n?'background-image:var(--night);background-size:cover':sceneStyle(i,n))+'"></div>'+(i===0&&!n?coast():particles(i))+'<div class="atmos"></div><div class="bar">'+btn('leave',icon('back')+'退出放映','back') +pacing.markup(r)+'<div class="sceneTitle">'+r.w.title+'　·　'+pad(n+1)+' / 04</div>'+toolsBar()+'</div>'+spots+
  '<div class="script"><div class="talk"><div class="line"><h2>'+s[0]+'</h2>'+btn('clues',I('book')+'调查 '+found.length+'/'+points.length,'rules')+'</div><p>'+(!n?r.omen:'')+s[1]+'</p><div class="line actor">'+(point?passage(i):face(i,last?.pass))+'<span>'+talking+'</span>'+back+'</div><div class="outcome">'+info+'</div></div>'+
  '<div class="actions"><div class="choices">'+opts+btn('free','<b>C</b><span>自由行动</span><em>'+I('pen')+(useAI&&live?'AI 主持':'写下你的做法')+'</em>','ivory free')+'</div><div class="line">'+
  (r.packed===false?'<span class="rules">未带罗盘</span>':btn('boost',I('compass')+(r.spent?'已使用':r.boost?'罗盘 +3 ✓':'罗盘 × '+Math.min(1,p.items)),'boost '+(r.boost?'active':'')))+
@@ -191,7 +197,7 @@ function freeAction(){
  modal('free','自由行动','<div class="compose"><label>你想怎么做？<textarea id="idea" maxlength="60" placeholder="'+['试着哼一段码头的歌，让她认出我','请乐师用琴声告诉我方位','让机械猫替我保管一张车票'][r.id]+'"></textarea></label><label>行动目的<select id="route">'+s.slice(2,4).map((a,k)=>'<option value="'+k+'">'+(k?'B':'A')+'　'+esc(a[1].replace('线索 · ',''))+'</option>').join('')+'</select></label><label>使用属性<select id="skill">'+stats.map((x,k)=>'<option value="'+k+'">'+x+'　'+values(p)[k]+'</option>').join('')+'</select></label><div class="line"><small>'+(useAI&&live?'本次行动会发送给已配置的 AI 主持':'离线演绎 · 按所选目的推进')+'</small><b id="chance"></b></div>'+btn('sendIdea','执行行动','primary')+'</div>')
  const update=()=>{
   const c=check(p,+$('#route').value,+$('#skill').value)
-  $('#chance').textContent='成功率 '+Math.round(100*c.chance/6)+'%'
+  $('#chance').textContent=factorText(c)+'　成功率 '+Math.round(100*c.chance/6)+'%'
   $('#btn-sendIdea').disabled=!$('#idea').value.trim()
  }
  const suggest=()=>{
@@ -437,9 +443,10 @@ function play(){
  const r=p.run,w=r.w,t=r.result,last=r.log.at(-1),s=w.scenes[r.step],i=r.id<0?w.bg:r.id
  let content=''
  if(!t&&p.lesson)return lesson()
- if(!t&&r.id>=0)return dialogue(r)
+ if(!t&&r.id>=0){dialogue(r);return pacing.attach()}
+ pacing.attach()
  if(!t){
- const choices=[0,1].map(k=>{let c=check(p,k);return btn('act'+k,esc(s[2+k][0])+'<em>'+stats[c.stat]+' · '+Math.round(100*c.chance/6)+'%</em>','ivory choice')}).join('')
+ const choices=[0,1].map(k=>{let c=check(p,k);return btn('act'+k,esc(s[2+k][0])+'<em>'+stats[c.stat]+' · '+factorText(c)+' · '+Math.round(100*c.chance/6)+'%</em>','ivory choice')}).join('')
  const hint=last?btn('roll',(last.pass?'成功':'未通过')+' ›','checkResult','上次检定')+' '+esc(last.feedback):'目标　'+esc(w.goal)
  content='<div class="row">'+passage(i)+'<h2 style="margin-right:auto">'+esc(s[0])+'</h2><span>第 '+(r.step+1)+' / 4 幕</span></div><p>'+esc((!r.step?r.omen:'')+s[1])+'</p><div class="foot">'+hint+'</div><div class="choices">'+choices+'</div>'+
  '<div class="line">'+btn('boost',I('compass')+(r.spent?'本局已使用':r.boost?'罗盘启用 · +3':'星轨罗盘 × '+p.items),'boost '+(r.boost?'active':''))+
@@ -458,7 +465,7 @@ function modal(a,title,body,wide=false){
  panel=a;overlay.innerHTML=`<div class="veil"><section role="dialog" data-panel="${a}" aria-modal="true" aria-label="${title}" class="modal ${wide?'wide':''}"><div class="line"><h2>${I('star')} ${title}</h2>${tool('close','close','关闭')}</div><div class="inside">${body}</div></section></div>`
 }
 const close=()=>{if(panel==='ticket')focusOn(-1);view.inert=false;overlay.innerHTML='';panel=''}
-const historyList=log=>log.length?log.map((e,i)=>`<div class="record"><h4>${pad(i+1)}　${esc(e.title)}</h4><p>${esc(e.text)}</p><b>${esc(e.act)}　·　${e.pass?'成功':'未通过'}</b><p>${esc(e.feedback)}</p>${e.finds?.length?'<small>调查　'+e.finds.map(esc).join(' · ')+'</small><br>':''}<small>${stats[e.stat]} ${e.base}${e.clue?' + 线索 '+e.clue:''}${e.bonus?' + 罗盘 '+e.bonus:''} + 骰点 ${e.dice} ${e.pass?'≥':'＜'} ${e.target}</small></div>`).join(''):'还没做出第一次选择。'
+const historyList=log=>log.length?log.map((e,i)=>`<div class="record"><h4>${pad(i+1)}　${esc(e.title)}</h4><p>${esc(e.text)}</p><b>${esc(e.act)}　·　${e.pass?'成功':'未通过'}</b><p>${esc(e.feedback)}</p>${e.finds?.length?'<small>调查　'+e.finds.map(esc).join(' · ')+'</small><br>':''}<small>${stats[e.stat]} ${e.base}${e.clue?' + 线索 '+e.clue:''}${e.bonus?' + 罗盘 '+e.bonus:''} + 骰点 ${e.dice}${e.factor==null?'':' × '+e.factor.toFixed(2)+'（'+esc(e.specialty)+'）= '+e.total} ${e.pass?'≥':'＜'} ${e.target}</small></div>`).join(''):'还没做出第一次选择。'
 let leaf=0
 function flipOnSwipe(){
  const surface=$('.print')
@@ -523,17 +530,17 @@ function show(a){
  else if(a==='leave')modal(a,'提前返回大厅？',`<p>本局将放弃奖励${p.run.spent?'，已用罗盘不退还':''}。</p>${button('cancel','继续探索','primary')}${button('quit','放弃并返回大厅','plain')}`)
  else if(a==='roll'){
  const e=p.run.log.at(-1)
- modal(a,'上次检定',row('行动',esc(e.act))+'<p>'+esc(e.feedback)+'</p>'+row(stats[e.stat],e.base)+(e.bonus?row('罗盘','+'+e.bonus):'')+(e.clue?row('调查','+'+e.clue):'')+row('骰点','+'+e.dice)+row(e.pass?'成功':'未通过',`${e.base+e.dice+e.bonus+(e.clue||0)} ${e.pass?'≥':'＜'} ${e.target}`))
+ modal(a,'上次检定',row('行动',esc(e.act))+'<p>'+esc(e.feedback)+'</p>'+row(stats[e.stat],e.base)+(e.bonus?row('罗盘','+'+e.bonus):'')+(e.clue?row('调查','+'+e.clue):'')+row('骰点',diceLine(e))+row(e.pass?'成功':'未通过',`${e.total??(e.base+e.dice+e.bonus+(e.clue||0))} ${e.pass?'≥':'＜'} ${e.target}`))
  }
  else if(a==='help'){
- const rule=`<p>属性 + 骰点 + 加成达到目标即成功。调查对应物件可加 1 点。罗盘可额外加 ${config.focus} 点。</p>`
- const guide=fold('线索与结局',`<p>官方剧本前两幕中，成功的行动会在下一幕开启线索。至少成功三次且末幕成功，可按末幕选择进入不同特殊结局。</p>`)+fold('重玩与奖励',daily()+repeatRules()+`<p>经验用来升级，技巧值可兑换罗盘。每 ${config.rebate} 个已确认的官方剧本 AI Token 返 1 奉献点。离线游玩不消耗 Token。自创故事仅记入票根册。</p>`)+
+ const rule=`<p>属性 + 骰点 × 专精倍率 + 加成，达到目标即成功。专精按属性自动生效。调查对应物件可加 1 点。罗盘可额外加 ${config.focus} 点。</p>`
+ const guide=fold('剧本节奏','<p>官方剧本中，回合制由你选择行动推进。即时模式中，每 8 秒标出一处未调查的物件。可暂停或加速，打开菜单自动暂停。两种模式都由你决定何时行动。</p>')+fold('线索与结局',`<p>官方剧本前两幕中，成功的行动会在下一幕开启线索。至少成功三次且末幕成功，可按末幕选择进入不同特殊结局。</p>`)+fold('重玩与奖励',daily()+repeatRules()+`<p>经验用来升级，技巧值可兑换罗盘。每 ${config.rebate} 个已确认的官方剧本 AI Token 返 1 奉献点。离线游玩不消耗 Token。自创故事仅记入票根册。</p>`)+
  fold('操作与存档',`<p>在影院点星星看线索，点眼睛看插画。票根册中可左右滑动插画翻页。</p><p>方向键选票，回车确认。1–3 查看入场券。1、2 选择行动，C 自由行动，空格切换罗盘，H 看图，Esc 关闭。</p><p>${local?'本机自动保存最近 40 局。':'当前仅保留本次会话。'}</p>`)
  const host=live?`<p>AI 主持会将本局剧情、调查线索和行动文字发送至本机配置的模型，服务商可能收费。</p>`+button('ai',useAI?'切换为离线主持':'启用 AI 主持','primary'):''
  if(p.run&&!p.run.result){
   modal(a,'本幕检定',row('目标值',check(p,0).target)+[0,1].map(k=>{
    const c=check(p,k)
-   return row(esc(p.run.w.scenes[p.run.step][2+k][0]),`${stats[c.stat]} ${c.base}${c.clue?' + 线索 1':''}${c.bonus?' + '+c.bonus:''}　成功率 ${Math.round(c.chance/6*100)}%`)
+   return row(esc(p.run.w.scenes[p.run.step][2+k][0]),`${stats[c.stat]} ${c.base}${c.clue?' + 线索 '+c.clue:''}${c.bonus?' + '+c.bonus:''}　${factorText(c)} · ${Math.round(c.chance/6*100)}%`)
   }).join('')+rule+guide+host)
  }else modal(a,'放映指南',row('选择剧本','每局 4 幕 · 约 3 分钟')+row('选择行动','百分比表示成功率')+row('返回大厅','领取奖励，收录结局')+fold('行动检定',rule)+guide+host)
  }
@@ -621,6 +628,7 @@ function pressReturn(a){
 }
 function action(a){
  if(!a||busy)return
+ if(pacing.handle(a))return
  if(window.speechSynthesis?.speaking)window.speechSynthesis.cancel()
  let j=Number(a.slice(-1))
  if(a==='full'){try{let q=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();q?.catch(()=>toast('浏览器限制全屏，请按 F11'))}catch{toast('请按 F11 进入全屏')}return}
@@ -687,7 +695,7 @@ function action(a){
  if(city&&via&&a==='claim'&&p.archive[0].official){
   const id=indexOfEntry(p.archive[0])
   if(id>=0&&!city.wins.includes(id))city.wins.push(id)
-  city.lastTrip=Math.floor(city.minutes/10080)
+  city.lastTrip=ZeroRules.period(1)
   city.coins+=p.archive[0].payout?.points||0
  }
  if(used){

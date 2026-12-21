@@ -1,3 +1,4 @@
+import './rules.js?v=5'
 export const worlds=[
 {title:"雾海灯塔",tag:"奇幻 · 解谜",role:"守灯人",goal:"在日出前，带失踪的渡轮回家。",variant:["今夜，海水正一阶阶爬上旋梯。","今夜，潮水退尽，露出一条通向深海的铁轨。"],
 scenes:[
@@ -31,17 +32,24 @@ export function begin(p,w,id,seed){
  let x=seed>>>0,roll=()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return 1+Math.floor(x/4294967296*6)}
  p.run={id,w:structuredClone(w),step:0,score:0,boost:false,spent:false,rolls:w.scenes.map(()=>[roll(),roll()]),log:[],omen:w.variant[seed%2],result:null,usage:0}
 }
+// Keep the six possible results and the final roll on the same scale.
+function rollScore(c,dice){
+ const weighted=Math.round(dice*c.factor*100)/100
+ return {weighted,total:Math.round(100*(c.base+c.bonus+c.clue+weighted))/100}
+}
 export function check(p,k,skill){
  const r=p.run,a=r.w.scenes[r.step][2+k],stat=skill??a[2],base=values(p)[stat],target=Math.min(10,8+Math.max(0,r.id)+Math.floor(r.step/3)),bonus=r.boost?config.focus:0,clue=r.guide&&r.step===0?3:Number(!!r.found?.[r.step]?.some(x=>x.route===k))
- return {stat,base,target,bonus,clue,chance:Math.min(6,Math.max(0,7+base+bonus+clue-target))}
+ const c={stat,base,target,bonus,clue,...ZeroRules.specialty(p.citySpec,stat)}
+ c.chance=[1,2,3,4,5,6].filter(die=>rollScore(c,die).total>=target).length
+ return c
 }
 export function choose(p,k,day=today(),free=null){
  let r=p.run
  if(!r||r.result||![0,1].includes(k))return
- const scene=r.w.scenes[r.step],a=scene[k+2],c=check(p,k,free?.skill),dice=r.rolls[r.step][k],pass=c.base+c.bonus+c.clue+dice>=c.target
+ const scene=r.w.scenes[r.step],a=scene[k+2],c=check(p,k,free?.skill),dice=r.rolls[r.step][k],{weighted,total}=rollScore(c,dice),pass=total>=c.target
  if(pass)r.score++
  if(r.boost){p.items--;r.spent=true;r.boost=false}
- const entry={title:scene[0],text:scene[1],act:free?.text||a[0],free:!!free,goal:a[1],finds:r.found?.[r.step]?.map(x=>x.name)||[],feedback:free?(pass?free.win:free.loss):a[pass?3:4],pass,dice,...c}
+ const entry={title:scene[0],text:scene[1],act:free?.text||a[0],free:!!free,goal:a[1],finds:r.found?.[r.step]?.map(x=>x.name)||[],feedback:free?(pass?free.win:free.loss):a[pass?3:4],pass,dice,weighted,total,...c}
  if(r.id>=0&&pass&&r.step<2){
  const next=r.w.scenes[r.step+1],lead=leads[r.id][r.step*2+k]
  next[2+k]=lead.slice()

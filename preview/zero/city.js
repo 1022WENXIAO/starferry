@@ -38,7 +38,7 @@ function cityMap(){
 }
 function draw(){
  const city=here==='city'
- const tools=stepControl()
+ const tools='<div class="tools row citySettings">'+btn('prefs',keyArt('gear')+'系统设置','','系统设置')+'</div>'
  const who=btn('account','<i>'+face()+'</i><span><b>'+user()+'</b><small>UID '+state.uid+'</small></span>'+icon('down'),'identity')
  const top='<header>'+linework+who+'<div class="wallet">'+badge()+'</div>'+tools+'</header>'
  const left=btn('status',keyArt('status')+'<span><small>LV. '+String(level()).padStart(2,'0')+'　'+rank()+'</small><b>角色状态</b></span>'+badgeRail()+icon('go'),'statusBtn')
@@ -64,8 +64,8 @@ function openUI(id,replace=false){
  if(a==='talk'){
   const [name,role,text,options]=[
    ['白芷','时空管理中心 · 登记员',['第一次来？把凭证放在这里，我来帮你盖章。','报到后可以接取委托。每完成一个新的世界，你的权限就会提升一级。','日常和周常可以在固定任务里抽取。只需挑一张合适的技能卡。'],['怎样提升权限？','怎么接取固定任务？','pass','查看凭证']],
-   ['季弦','图书馆 · 馆员',['这里的每一本书，都来自另一位旅客。想试试哪一个故事？','临时借阅 1 个游戏日，长期借阅 30 个游戏日。离开游戏或打开菜单时暂停计时。','在奇点公寓的书架里，能看到所有借来的书。到期后它会自动归还。'],['一本能借多久？','借到的书在哪里？','shelf','打开书架']],
-   ['阿澄','异界集市 · 摊主',['欢迎光临！今天刚到一批从星海捞起的星砂。','技巧值可以在这里换材料。想用奇点币买卖物品，沿着海边去零点商业街吧。','兑换到的材料都送进了工作室。在那里把两份星砂合成一枚信标就行。'],['怎么交易？','信标怎么做？','vault','去工作室']]
+   ['季弦','图书馆 · 馆员',['这里的每一本书，都来自另一位旅客。想试试哪一个故事？','临时借阅 1 天，长期借阅 30 天。租期按实际天数计算。','在奇点公寓的书架里，能看到所有借来的书。到期后它会自动归还。'],['一本能借多久？','借到的书在哪里？','shelf','打开书架']],
+   ['阿澄','异界集市 · 摊主',['欢迎光临！今天刚到一批从星海捞起的星砂。','技巧值可以在这里换材料。想用奇点币买卖物品，沿着海边去零点商业街吧。','工作室里，两份星砂能合成一个信标。它用来演示制造和拆解，也可以出售。'],['怎么交易？','信标怎么做？','vault','去工作室']]
   ][i]
   return plain(name,role,'<div class="chatNPC"><div class="npc n'+i+'"></div><div><small>'+role+'</small><h3>'+name+'</h3><p>'+text[+m||0]+'</p>'+btn('ask:'+i+':1',options[0],'lightbtn')+btn('ask:'+i+':2',options[1],'lightbtn')+action(options[2],options[3])+'</div></div>')
  }

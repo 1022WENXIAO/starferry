@@ -28,14 +28,7 @@ function badgeRail(){
  const xp=(state.xp+(films().xp||0))%100
  return '<i aria-hidden="true" class="rankBar" style="--xp:'+xp+'%"></i>'
 }
-function stepControl(){
- const moving=state.move
- const ticks=[1,2,4].map(rate=>'<i class="'+(rate<=moving?'lit':'')+'"></i>').join('')
- return '<div class="tools row '+(moving?'':'halted')+'">'+icon('sun')+'<span class="time clock">'+clock()+'</span>'+
- btn('pause',icon(moving?'pause':'play'),'',moving?'暂停':'继续')+
- btn('speed',(moving||1)+'×<span aria-hidden="true">'+ticks+'</span>','rate','倍速')+
- btn('prefs',keyArt('gear'),'','系统设置')+'</div>'
-}
+
 
 // Talents and equipment use the same silhouettes in the tray and the picker.
 const etchings={

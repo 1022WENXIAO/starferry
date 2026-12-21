@@ -7,7 +7,26 @@ import {project,note} from './src/projector.js'
 const $=s=>document.querySelector(s), view=$('#view'),overlay=$('#overlay'),key='starferry-paper-test'
 let p=fresh(),panel='',timer,local=true,busy=false,draft=null,tab=0,live=false,useAI=false
 try{p=JSON.parse(localStorage.getItem(key))||p}catch{local=false}
-const save=()=>{try{localStorage.setItem(key,JSON.stringify(p))}catch{local=false}}
+
+const via=new URLSearchParams(location.search).get('via')
+const cityKey='starferry-zero-v1'
+function cityState(){try{return JSON.parse(localStorage.getItem(cityKey))}catch{return null}}
+const city=cityState()
+if(city&&via){
+ p.coins=city.tech
+ p.name=city.nick
+ p.cityAttrs=city.attrs
+ if(!p.run&&via==='training')p.introduced=false
+ if(!p.run&&/^[012]$/.test(via)){p.introduced=true;p.selected=+via}
+}
+const save=()=>{try{
+ localStorage.setItem(key,JSON.stringify(p))
+ if(city&&via){
+  city.tech=p.coins
+  city.nick=p.name
+  localStorage.setItem(cityKey,JSON.stringify(city))
+ }
+}catch{local=false}}
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const pad=n=>String(n).padStart(2,'0')
 const art=i=>'url("'+['./assets/world0.webp','./assets/world1.webp','./assets/world2.webp'][i]+'")'
@@ -328,6 +347,7 @@ function introAction(a){
  }
 }
 function home(){
+ if(via&&p.introduced&&via!=='classic')return hall()
  if(!p.introduced)return welcome()
  mode='desk';focusDoor=-1
  const tab=(i,id,title,key)=>btn(id,'<span class="pin"><i>'+icon(key)+'</i></span>'+title+'<span class="mini" style="'+tint(i)+'"></span>'+(i===0?'<span class="bookmark">'+icon('next')+'</span>':''),'ticket')
@@ -345,7 +365,7 @@ function sky(){
 }
 function hall(){
  mode='hall';focusDoor=-1
- screenArea.innerHTML='<section class="theater">'+sky()+'<div class="bar">'+btn('home',icon('back')+'系统大厅','back')+toolsBar()+'</div><div class="heading"><h2>官方剧本</h2><div class="eng">星幕影院</div></div>'+
+ screenArea.innerHTML='<section class="theater">'+sky()+'<div class="bar">'+btn('home',icon('back')+(via&&via!=='classic'?'奇点公寓':'系统大厅'),'back')+toolsBar()+'</div><div class="heading"><h2>官方剧本</h2><div class="eng">星幕影院</div></div>'+
  worlds.map((w,i)=>'<button class="door" id="btn-film'+i+'" data-a="film'+i+'" style="'+tint(i)+'left:'+(10.15+28*i)+'%;--delay:'+i*.14+'s" aria-label="查看入场券 '+w.title+'"><span class="pass"><span class="arch"><span class="poster"></span><span class="drift d'+i+'"></span>'+(discovered(p,i)?print(i,'已放映'):'')+'<span class="mark">'+w.role+'　·　查看入场券 →</span></span><span class="film"><span class="stub">'+passage(i)+'<em>Nº 0'+(i+1)+'</em></span><span><strong>'+w.title+'</strong><small>'+w.tag+'　|　3 分钟</small></span></span></span>'+(p.task===i?'<span class="bookmark">已接任务</span>':'')+'</button>').join('')+
  '<div class="whisper" role="status"></div><div class="row note">'+icon('vr')+'选择一扇门，领取入场券</div></section>'
 }
@@ -619,7 +639,7 @@ function action(a){
 
  if(a==='retake'&&!p.run){p.introduced=false;save();return home()}
  if(a==='bindings')return keepsakes()
- if(a==='home')return home()
+ if(a==='home'&&via&&via!=='classic')return location.assign('./');if(a==='home')return home()
  if(a==='tasks')return tasks()
  if(['hall','portal','headset','portalFromAlbum'].includes(a))return travel(-1)
  if(a.startsWith('accept')&&worlds[j]&&!p.done.includes(j)){
@@ -662,6 +682,12 @@ function action(a){
  const msg=p.run?.result?.first?reels[p.run.id].object+' 已放上桌面':'已收进票根册'
  const used=p.run?.ticket
  if(a==='claim'&&!settle(p))return
+ if(city&&via&&a==='claim'&&p.archive[0].official){
+  const id=indexOfEntry(p.archive[0])
+  if(id>=0&&!city.wins.includes(id))city.wins.push(id)
+  city.lastTrip=Math.floor(city.minutes/10080)
+  city.coins+=p.archive[0].payout?.points||0
+ }
  if(used){
   const f=p.foils.find(x=>x.n===used)
   if(f)f.ending=a==='claim'?p.archive[0].ending:'中途离场'
@@ -731,7 +757,7 @@ document.addEventListener('keydown',e=>{
 })
 // Keep an idle tab from replacing a newer settlement with its old save.
 window.addEventListener('storage',event=>{
- if(event.key===key&&event.newValue&&local)location.reload()
+ if((event.key===key||event.key===cityKey)&&event.newValue&&local)location.reload()
 })
 function tests(){
  let checks={reachable:true,once:true,isolated:true,custom:true,trade:true}
@@ -756,4 +782,13 @@ function tests(){
 }
 window.__omGame={getState:()=>({selfId:'traveler',players:{traveler:{connected:true,x:0,z:0}},phase:p.run?.result?'win':p.run?'playing':'explore',result:p.run?.result?.name||null,step:p.run?.step||0,records:p.archive.length}),getStats:()=>({turn:p.run?.step||0,entities:1}),sendAction:a=>action(a.type),runSelfTests:tests}
 render()
+if(via){
+ const leave=document.createElement('button')
+ leave.className='apartment-return';leave.textContent='‹　返回公寓'
+ leave.onclick=()=>{if(busy)return;save();location.assign('./')}
+ root.append(leave)
+ function syncExit(){leave.hidden=!!p.run||!!panel||mode==='hall'&&via!=='classic'}
+ const observer=new MutationObserver(syncExit);observer.observe(view,{childList:true});observer.observe(overlay,{childList:true});syncExit()
+ if(!p.run&&/^[012]$/.test(via))ticket(+via)
+}
 if(location.pathname==='/'&&location.hostname==='127.0.0.1')fetch('./host-mode').then(r=>r.json()).then(x=>{live=x.live;if(live)toast('已检测到模型，可在放映指南中开启 AI 主持')}).catch(()=>{})

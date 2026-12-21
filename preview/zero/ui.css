@@ -1,0 +1,94 @@
+/* Seaside HUD */
+html{--ink:#162b48;--blue:#2764b6;--line:#c9d5dc;--paper:#fffcf6;--shine:0 .24rem 1rem #0b274021}
+.seaview{--mid:var(--ink)}
+.seaview header,.seaview footer{left:2rem;right:2rem;display:flex;justify-content:space-between;align-items:center}
+.seaview header{top:1.45rem}
+.seaview footer{bottom:1.8rem}
+.seaview .shade{background:linear-gradient(#fff8e9a1,transparent 17%,transparent 82%,#1a345422)}
+.identity,.wallet,.fund,.placeBtn,.statusBtn,.mark span,.hints,.hands,.part,.tiles button,.slots button,.part span,.part b{display:flex;align-items:center;justify-content:center}
+.identity,.wallet,.placeBtn,.hints,.mark span,.seaview .tools,.dockmain,.minibar,.statusBtn,.district{background:#fffcf5f2;border:1px solid #ffffff9c;box-shadow:var(--shine);backdrop-filter:blur(.55rem);border-radius:3rem}
+.identity{text-align:left;gap:1rem;padding:.2rem 1.18rem .2rem .2rem}
+.identity i{height:3.95rem;width:3.95rem;overflow:hidden;display:block;background:#d5e1eb;border-radius:50%;border:2px solid #e7c88b}
+.identity svg.fitFigure{display:block;height:100%;width:100%;stroke:none;fill:initial}
+.identity b,.identity small,.placeBtn small,.statusBtn small{display:block}
+.identity b{font-size:1.32rem;max-width:10.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.identity small,.placeBtn small,.statusBtn small{font:600 .86rem/1.45 Consolas,"Microsoft YaHei";letter-spacing:.09em}
+.identity small{color:#54728d}.identity>svg{width:1.12rem}
+.wallet{position:absolute;left:50%;transform:translateX(-50%);padding:.43rem .3rem}
+.fund{height:2.25rem;padding:0 1.05rem;gap:.5rem}
+.fund+.fund{border-left:1px solid #d8dee3}
+.fund small{font-size:1rem}.fund b{font:700 1.32rem Consolas}
+.fund svg:first-child{color:#148883;fill:#b9e4da;stroke-width:2;width:1.45rem}
+.fund:nth-child(2) svg:first-child{color:#386fc7;fill:#6fa9ed}.fund:nth-child(3) svg:first-child{color:#b67633;fill:#f2cf82}
+.fund svg:last-child{background:#e1e9ef;border-radius:50%;width:1.22rem;height:1.22rem;padding:.15rem;stroke-width:2.4}
+.hudL{gap:.8rem}
+.statusBtn,.placeBtn{padding:.6rem 1.15rem;gap:.75rem;text-align:left;border-radius:.9rem}
+.statusBtn,.dockmain{color:white;background:#152e4df5}
+.statusBtn small{color:#f6d293}.statusBtn svg:first-child,.placeBtn svg:first-child{width:1.85rem;height:1.85rem}.statusBtn svg:last-child,.placeBtn svg:last-child{width:1.12rem}
+.statusBtn:hover,.district .sel,.mark.blue span,.mark:not(.pending):hover span,.zone:hover+.mark span{background:#285ba9;color:white}
+.mark{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:1rem;z-index:1;padding:.55rem}
+.mark span{font-size:1.18rem;letter-spacing:.06em;gap:.5rem;padding:.57rem 1rem;font-weight:650;white-space:nowrap;transition:transform .2s,background .2s}
+.mark svg{width:1.4rem;height:1.4rem}
+.mark i{width:.68rem;height:.68rem;rotate:45deg;background:#fff;outline:.12rem solid #3968a1;outline-offset:.14rem;box-shadow:0 0 .5rem #fff}
+.mark.gold span{background:#193657f5;color:#fff5d8;border:1px solid #fce3a9}
+.mark.gold svg{color:#ffd984}
+.mark.gold i{background:#ffdb8e;outline-color:#fff4c5;animation:blink 2.3s infinite}
+@keyframes blink{50%{box-shadow:0 0 1.2rem .48rem #ffe29ab0}}
+.mark:hover span,.zone:hover+.mark span{transform:translateY(-.22rem)}
+.mark.pending span{background:#d5dbe0ec;color:#455366;font-size:1.04rem}
+.hints{padding:.72rem 1.1rem;gap:.5rem;font-size:1.07rem;position:absolute;right:22.6rem}
+.seaview .dockmain{background:#152e4df5;position:relative}
+.dot:after,.phone.unread [data-id=news]:after{content:"";position:absolute;right:.52rem;top:.19rem;width:.69rem;height:.69rem;border-radius:50%;background:#e55747;border:.1rem solid white}
+.seaview .phone{right:2rem;bottom:1.35rem;transform:none;border-color:#223b59}
+.seaview .phone h3{padding-inline:.2rem}
+.cityview .bg{filter:saturate(.68) contrast(.94)}
+.cityview .shade{background:linear-gradient(#0b284128,transparent 25%,transparent 70%,#06204636)}
+.cityview .mark span{box-shadow:0 .25rem 1rem #031a4352}
+.district{display:flex;position:absolute;bottom:2.02rem;left:50%;transform:translateX(-50%);padding:.3rem}
+.district button{white-space:nowrap;padding:.61rem 1rem;border-radius:3rem;font-size:1.08rem}
+.console{border:0;border-radius:1.1rem;clip-path:none;background:#f6f8fb}
+.console:before{background:linear-gradient(90deg,#1b416c 0 16%,#e7c380 16% 20%,transparent 20%);height:.24rem}
+.console.wide{width:94rem;height:48rem}
+.chead{padding:1.42rem 2.35rem 1.04rem}
+.cbody{background:linear-gradient(125deg,#fafbfc,#edf3f7)}
+.ua,.lightbtn,.cline,.sq,.quickpick button{border-radius:.65rem}.ua{background:#1e4778;clip-path:none}
+.ubar{flex-wrap:wrap}.ubar button{white-space:nowrap}
+.cline{min-height:4.6rem}.clist{gap:.58rem}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.85rem;margin:.9rem 0}
+.tiles button{flex-direction:column;gap:.61rem;height:7.6rem;background:white;border-radius:.9rem;border:1px solid var(--line);font-weight:600}
+.tiles svg{color:#34628e;width:2.1rem;height:2.1rem}
+.tiles button:hover,.slots button:hover,.part:hover{background:#e2edfc;border-color:#4981ba}
+.pc{display:grid;grid-template-columns:1.65fr 1fr;gap:2rem}
+.pc .phone{position:relative;inset:auto;transform:none;width:100%;border:.28rem solid #1d334b;box-shadow:none;margin-top:.85rem;border-radius:1.5rem}
+.pc .phone [data-id=toggle]{display:none}.pc .phonebar{display:none}
+.pc .apps button{height:6.24rem}
+.load{display:grid;grid-template-columns:19rem 20rem minmax(0,1fr);gap:2rem}
+.load small{display:block;margin-bottom:.75rem}
+.part{background:white;width:100%;border-radius:.58rem;border:1px solid #dce4e8;gap:.65rem;height:3.8rem;margin-bottom:.47rem;padding:0 .55rem}
+.part b{width:3.3rem}.part span{font-size:.99rem;flex:1;justify-content:flex-start;line-height:1.2}.part svg{width:1.47rem}.hands{gap:.4rem}.hands button{flex:1;padding:.55rem .35rem;white-space:nowrap;font-size:1.02rem;justify-content:center}
+.silhouette{height:35rem;background:radial-gradient(closest-side,#fff,#e1eaf2,transparent);display:grid;place-items:center}
+.silhouette svg{width:100%;height:100%;stroke:none;fill:initial}
+.slots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.45rem;margin:.5rem 0 1.45rem}
+.slots.bag{grid-template-columns:repeat(10,minmax(0,1fr))}
+.slots>*{height:5.7rem;border-radius:.52rem;border:1px dashed #b0c2d4;background:#ebf1f6;color:#7091b3}
+.slots button{flex-direction:column;font-size:.99rem;gap:.2rem}
+.slots .filled{background:white;border:1px solid #c9dbea;color:#193c68}
+.slots .filled svg{color:#357497;fill:#e1eef8;width:1.95rem;height:1.95rem}
+.bag button{font-size:.88rem}
+.sheetrow{display:grid;grid-template-columns:18rem 1fr 1fr;gap:2rem}
+.sheetrow .cline{padding:.4rem .7rem;min-height:4rem}.sheetrow .csign{display:none}
+.keepsake{background-size:cover;background-position:center;display:grid;place-items:center;height:18rem;border-radius:.85rem}.keepsake svg{width:7rem;height:7rem;color:white;fill:#a3eef782}
+.still *{transition:none!important;animation:none!important}
+@media (pointer:coarse){.fund{height:3.21rem}.seaview .tools{height:4rem}.seaview .tools button{height:4rem;width:3.6rem}.mark span,.seaview .dockmain,.seaview .scmd span{font-size:1.4rem}.seaview .dock button{min-height:4.3rem;min-width:4.2rem}.hints{right:25.6rem}.district{bottom:8.5rem}.seaview .minibar button:hover:before{display:none}.console p,.cline strong,.ua,.lightbtn,.ubar button{font-size:1.32rem}.seaview .phone{width:26rem}.seaview .apps button{font-size:1.25rem;height:6.4rem}}
+
+.talk{display:flex;align-items:center;gap:.6rem;border:1px solid #c6d7e9;border-radius:4rem;padding:.15rem .9rem .15rem .2rem;background:#eef5fa;font-weight:bold;color:#1d4167}
+.talk:hover{background:#d9edfb}.talk svg{width:1.2rem}
+.npc{background:url(staff.webp) 0 0 / 300% auto no-repeat;display:block;mix-blend-mode:multiply}
+.npc.n1{background-position:50% top}.npc.n2{background-position:100% top}
+.talk i{width:2.9rem;height:2.9rem;border-radius:50%;border:1px solid #d9c498}
+.chatNPC{display:grid;grid-template-columns:16.5rem 1fr;align-items:center;gap:2.5rem}
+.chatNPC .npc{aspect-ratio:1/2;mask-image:linear-gradient(black 84%,transparent)}
+.chatNPC button{margin-top:.75rem;width:100%;justify-content:space-between}.chatNPC p{min-height:7rem;line-height:1.9}
+#toast{pointer-events:none}.cityview .mark.pending span{opacity:.92}
+.seaview .scmd{top:58%;left:46%;width:23.4%;height:36%}
+@media(pointer:coarse){.cityview .mark span{font-size:1.26rem}.seaview .hints{right:26.4rem}.cend{gap:.7rem}}

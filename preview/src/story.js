@@ -25,7 +25,7 @@ export const stats=['学识','洞察','共情','敏捷','力量']
 export const config={level:100,price:35,unlock:10,focus:3,rebate:100,cap:300,rates:[100,50,20,0],extraXp:20,extraCoins:10}
 export const fresh=()=>({xp:0,coins:60,points:0,items:1,open:false,archive:[],custom:null,bonus:[0,0,0,0,0],name:'放映员 01',task:-1,done:[],run:null,selected:0})
 export const level=p=>1+Math.floor(p.xp/config.level)
-export const values=p=>[5,6,5,4,4].map((n,i)=>n+p.bonus[i])
+export const values=p=>[5,6,5,4,4].map((n,i)=>n+p.bonus[i]+(p.cityAttrs?.[i]||0))
 export function begin(p,w,id,seed){
  if(p.run)return
  let x=seed>>>0,roll=()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return 1+Math.floor(x/4294967296*6)}

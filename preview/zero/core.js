@@ -44,7 +44,7 @@ const credit=()=>'<span class="credit">'+icon('core')+' 奉献值　<b>'+money()
 let block=0, focusLabel="", focusPlace='',historyUI=[],pageUI='',editSlots=false
 function terminal(){
  const visibleApps=review?systems:[...systems.slice(0,3),['task','当前目标','flag'],systems[3]]
- const apps=visibleApps.map(([id,t,i])=>btn(id,icon(i)+'<span>'+t+'</span>',(id==='map'?'navApp ':'')+(id==='social'?'planned':''))).join('')
+ const apps=visibleApps.map(([id,t,i])=>btn(id,(id==='map'?keyArt('nav'):icon(i))+'<span>'+t+'</span>',(id==='map'?'navApp ':'')+(id==='social'?'planned':''))).join('')
  const cells=Array.from({length:4},(_,i)=>{
   const q=shortcuts.find(s=>s[0]===state.quick?.[i])
   return btn((!q||editSlots)?'slot:'+i:q[0],icon(q?q[2]:'plus')+'<span>'+(q?q[1]:'添加')+'</span>',(!q?'empty ':'')+(editSlots?'picking':''),'快捷位 '+(i+1)+(q?' '+q[1]:''))
@@ -52,14 +52,14 @@ function terminal(){
  return '<aside class="phone '+(state.readMail?'':'unread')+'"><div class="phonebar"><span class="clock">'+clock()+'</span><i></i>'+icon('wifi')+'</div><h3 class="row spread">数据终端'+btn('editSlots',editSlots?'完成':icon('edit'),'','编辑快捷方式')+btn('toggle',icon('down'),'','收起终端')+'</h3><div class="apps">'+apps+cells+'</div><div class="grip"></div></aside>'
 }
 const uiBtn=(a,text,cls='')=>btn(a,text,cls)
-const action=(a,t)=>uiBtn(a,t+' '+icon('go'),'ua')
+const action=(a,t)=>uiBtn(a,t+' '+keyArt('arrow'),'ua')
 const bar=(items,ix,a)=>'<div class="ubar">'+items.map((t,i)=>uiBtn('tab:'+a+':'+i,t,i===ix?'selected':'')).join('')+'</div>'
 const titleOf=id=>[...systems,...spots].find(s=>s[0]===id)?.[1]
 function shell(title,en,html,badge='',cls=''){
  if(!dialog)active=document.activeElement
  const inPanel=dialog==='console'
  dialog='console';stage.inert=true;veil.className='open'
- veil.innerHTML='<section class="console '+cls+'" aria-label="'+title+'"><div class="chead">'+(historyUI.length?btn('uiBack',icon('back'),'sq','上一级'):'')+'<h2>'+title+'</h2><small>'+en+'</small><div class="cend">'+badge+btn('uiExit',icon('x'),'sq','关闭')+'</div></div><div class="cbody">'+html+'</div></section>'
+ veil.innerHTML='<section class="console '+cls+'" aria-label="'+title+'"><div class="chead">'+(historyUI.length?btn('uiBack',keyArt('rewind'),'sq','上一级'):'')+'<h2>'+title+'</h2><small>'+en+'</small><div class="cend">'+badge+btn('uiExit',icon('x'),'sq','关闭')+'</div></div><div class="cbody">'+html+'</div></section>'
 
  veil.querySelector('.console').dataset.page=pageUI.split(':')[0]
  if(inPanel)veil.querySelector('.console').classList.add('within')

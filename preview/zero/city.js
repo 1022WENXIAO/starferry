@@ -16,11 +16,11 @@ const user=()=>esc(state.nick),rank=()=>state.hall?'正式旅客':'见习旅客'
 const level=()=>1+Math.floor((state.xp+(films().xp||0))/100)
 const face=()=>'<svg class="fitFigure" viewBox="356 2 370 358"><use href="#dollBase"/>'+equipList().map(g=>g[5]).join('')+'</svg>'
 const assets=()=>[['core','奉献值',money()],['star','技巧值',state.tech],['medal','奇点币',state.cash]]
-function badge(){return assets().map(([g,t,n])=>btn('charge',icon(g)+'<small>'+t+'</small><b>'+n+'</b>'+icon('plus'),'fund',t+' · 充值商店')).join('')}
+function badge(){return assets().map(([g,t,n])=>btn('charge',keyArt(g)+'<small>'+t+'</small><b>'+n+'</b>'+icon('plus'),'fund',t+' · 充值商店')).join('')}
 const homeLinks=[['study','活动厅','home'],['bed','卧室','bed'],['bath','卫浴','bath'],['living','客厅','sofa'],['vault','工作室','grid'],['cinema','私人影院','film'],['gallery','私人展廊','core'],['shelf','书架','book']]
 function marker(id,t,g,x,y,w,h,c=''){
  const css='left:'+x+'%;top:'+y+'%;'
- return (w?'<button class="zone" data-id="'+id+'" aria-hidden="true" tabindex="-1" style="'+css+'width:'+w+'%;height:'+h+'%"></button>':'')+'<button class="mark '+c+'" data-id="'+id+'" style="'+css+'"><span>'+icon(g)+t+'</span><i></i></button>'
+ return (w?'<button class="zone" data-id="'+id+'" aria-hidden="true" tabindex="-1" style="'+css+'width:'+w+'%;height:'+h+'%"></button>':'')+'<button class="mark '+c+'" data-id="'+id+'" style="'+css+'"><span><em>'+pinIcon(id,g)+'</em>'+t+'<b aria-hidden="true"></b></span><i></i></button>'
 }
 function interior(){
  const back=marker('study','活动厅','back',8.5,45,11,55)
@@ -38,14 +38,14 @@ function cityMap(){
 }
 function draw(){
  const city=here==='city'
- const tools='<div class="tools row">'+icon('sun')+'<span class="time clock">'+clock()+'</span><i></i>'+btn('pause',icon(state.move?'pause':'play'),'',state.move?'暂停':'继续')+btn('speed',(state.move||1)+'×','rate','倍速')+'<i></i>'+btn('prefs',icon('system'),'','系统设置')+'</div>'
+ const tools=stepControl()
  const who=btn('account','<i>'+face()+'</i><span><b>'+user()+'</b><small>UID '+state.uid+'</small></span>'+icon('down'),'identity')
- const top='<header>'+who+'<div class="wallet">'+badge()+'</div>'+tools+'</header>'
- const left=btn('status',icon('person')+'<span><small>LV. '+String(level()).padStart(2,'0')+'　'+rank()+'</small><b>角色状态</b></span>'+icon('go'),'statusBtn')
- const place=btn(city?'map':'rooms',icon(city?'compass':'grid')+'<span><small>'+(city?'零界市':'奇点公寓')+'</small><b>'+(city?district[block]:rooms[here][0])+'</b></span>'+icon('down'),'placeBtn')
+ const top='<header>'+linework+who+'<div class="wallet">'+badge()+'</div>'+tools+'</header>'
+ const left=btn('status',keyArt('status')+'<span><small>LV. '+String(level()).padStart(2,'0')+'　'+rank()+'</small><b>角色状态</b></span>'+badgeRail()+icon('go'),'statusBtn')
+ const place=btn(city?'map':'rooms',keyArt(city?'nav':'room')+'<span><small>'+(city?'零界市':'奇点公寓')+'</small><b>'+(city?district[block]:rooms[here][0])+'</b></span>'+icon('down'),'placeBtn')
  const mini=city?[['study','回家','home'],['goals','目标','goal']]:here==='study'?[['shelf','书架','book'],['vault','工作室','grid']]:[['study','活动厅','home'],['shelf','书架','book']]
- const tail='<div class="dock"><div class="minibar">'+mini.map(([id,t,g])=>btn(id,icon(g),'',t)).join('')+'</div>'+btn('toggle',icon('phone')+'数据终端','dockmain '+(!state.readMail?'dot':''))+'</div>'
- const taskBtn=here==='study'?btn('guide',icon('flag')+(state.hall?'委托指南':'新手指引'),'hints'):here==='living'?btn('invite',icon('person')+'邀请参观','hints'):here==='bed'?btn('looks',icon('person')+'外观','hints'):''
+ const tail='<div class="dock"><div class="minibar">'+mini.map(([id,t,g])=>btn(id,id==='shelf'?keyArt('shelf'):id==='vault'?keyArt('work'):icon(g),'',t)).join('')+'</div>'+btn('toggle',keyArt('term')+'<span><small>TERMINAL</small>数据终端</span>','dockmain '+(!state.readMail?'dot':''))+'</div>'
+ const taskBtn=here==='study'?btn('guide',keyArt('guide')+(state.hall?'委托指南':'新手指引'),'hints'):here==='living'?btn('invite',icon('person')+'邀请参观','hints'):here==='bed'?btn('looks',icon('person')+'外观','hints'):''
  mountRoom(top+(city?cityMap():interior())+'<footer><div class="row hudL">'+left+place+'</div>'+taskBtn+(phone?'':tail)+'</footer>'+(phone?terminal():''))
 }
 function go(dest){close();here=dest;phone=false;editSlots=false;historyUI=[];focusPlace='';focusLabel='';block=0;save();draw()}
@@ -87,4 +87,4 @@ function openUI(id,replace=false){
  if(systemPage(a,i,m))return
  services(a,i,m)
 }
-function tiles(links){return '<div class="tiles">'+links.map(([id,t,g])=>btn(id,icon(g)+t)).join('')+'</div>'}
+function tiles(links){return '<div class="tiles">'+links.map(([id,t,g])=>btn(id,(id.startsWith('setskill:')?glyphFor(t.split(' · ')[0],g):pinIcon(id,g))+t)).join('')+'</div>'}

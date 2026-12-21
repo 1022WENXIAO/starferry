@@ -1,0 +1,240 @@
+/* Zero City · navigation and control surfaces */
+:root{
+ --bevel:polygon(0 .63rem,.63rem 0,100% 0,100% calc(100% - .63rem),calc(100% - .63rem) 100%,0 100%);
+ --foil:linear-gradient(116deg,#fffef9 18%,#ecf3faed 19%,#fffffffa 62%,#e1ebf5fa);
+ --enamel:linear-gradient(113deg,#101f39,#203f64 69%,#1a3557 69.5%,#122841);
+ --brass:#ffe1a3;--laser:#7ce5fb;
+ --depth:0 .25rem .42rem #0f26433d;
+ --hatch:repeating-linear-gradient(117deg,currentColor 0 .14rem,transparent .16rem .37rem)
+}
+svg.keyArt{stroke-width:1.8;stroke-linejoin:miter;stroke-linecap:square;pointer-events:none}
+.seaview header,.seaview footer{filter:drop-shadow(var(--depth))}
+.seaview header{align-items:flex-start}
+.seaview :is(.identity,.wallet,.tools,.statusBtn,.placeBtn,.hints,.minibar,.dockmain),.cityview .district{
+ border:0;border-radius:0;box-shadow:inset 0 .1rem #fff,inset 0 -.16rem #7893b66b;background:var(--foil);clip-path:var(--bevel)
+}
+.seaview .identity{padding:.21rem 1rem .21rem .22rem;min-width:15rem;gap:.86rem;clip-path:polygon(0 0,100% 0,100% 70%,calc(100% - 1.36rem) 100%,0 100%);border-radius:3rem 0 0 3rem}
+.identity i{border:.15rem solid #233f60;box-shadow:inset 0 0 0 .12rem #fff,0 0 0 .08rem #fff,0 0 0 .2rem #cfac6e}
+.identity span{margin-right:auto}
+.identity small{letter-spacing:.052em;color:#4a657f}
+.identity:before,.placeBtn:after,.seaview .dockmain:before,.seaview .hints:after,.console .chead:after{
+ position:absolute;content:"";right:1.6rem;bottom:.32rem;width:1.65rem;height:.31rem;background:var(--hatch);color:#3f6698;pointer-events:none
+}
+.identity:hover>svg,.placeBtn:hover>svg:last-child{translate:0 .22rem}
+.seaview .wallet,.seaview .tools{height:3.4rem;margin-top:.24rem}
+.seaview .wallet{padding:0 .5rem;clip-path:polygon(0 0,100% 0,100% 55%,calc(100% - 1.45rem) 100%,1.45rem 100%,0 55%);box-shadow:inset 0 .1rem #fff,inset 0 -.16rem #193457}
+.fund{height:100%;position:relative;padding:0 1.14rem;gap:.48rem;--currency:#11786e}
+.fund:nth-child(2){--currency:#3463bb}.fund:nth-child(3){--currency:#b57628}
+.fund+.fund{border:0}
+.fund+.fund:before{content:"";position:absolute;left:0;width:1px;height:47%;background:#9cacc0;transform:skew(-13deg)}
+.fund:after{content:"";position:absolute;bottom:0;left:calc(50% - 1.68rem);width:3.36rem;height:.23rem;background:var(--currency);transform:skew(-40deg);transition:scale .21s}
+.fund:hover:after,.fund:focus-visible:after{scale:2 1}
+.fund small{font-size:.97rem;letter-spacing:.07em;color:#354966}
+.fund svg.keyArt:first-child{width:1.64rem;height:1.64rem;stroke-width:1.5;fill:none;filter:drop-shadow(0 .09rem .06rem #15346133)}
+.fund svg:last-child{border-radius:0;background:#e3ebf4;color:#203957;clip-path:polygon(0 0,100% 0,100% 76%,76% 100%,0 100%);width:1.38rem;height:1.38rem;transition:background .18s,color .18s}
+.fund:hover svg:last-child{color:white;background:var(--currency)}
+.seaview .tools{padding:0 0 0 1rem;gap:0}
+.seaview .tools .time{font-size:1.29rem;padding:0 .9rem 0 .5rem}
+.tools [data-id=prefs]{color:#fff;background:var(--enamel);height:100%;transition:background .2s}
+.tools [data-id=prefs] svg{width:1.8rem;height:1.8rem;transition:rotate .36s var(--ease)}
+.tools [data-id=prefs]:hover svg{rotate:60deg;color:var(--brass)}
+.tools [data-id=pause]{border-inline:1px solid #c3d0dd;background:#e9f0f8a1}
+.tools [data-id=pause] svg{stroke-width:3}
+.tools.halted [data-id=pause],.tools [data-id=pause]:hover,.tools .rate:hover{background:#d4e5fa;color:#1656ae}
+.tools.halted [data-id=pause] svg{fill:#2262af}
+.tools button.rate{font-size:1.16rem;align-content:center;gap:.22rem}
+.tools .rate span{display:flex;gap:.15rem;transform:skew(-23deg)}
+.tools .rate i{border:0;width:.44rem;height:.25rem;background:#b6c5d5}
+.tools .rate .lit{background:#2065be}
+/* Bottom rail */
+.seaview footer{bottom:1.68rem}
+.seaview :is(.statusBtn,.placeBtn,.dockmain,.minibar){height:4.48rem;position:relative}
+.seaview :is(.statusBtn,.dockmain){background:var(--enamel);color:white;box-shadow:inset 0 .11rem #819dbc,inset 0 -.13rem #061834}
+.seaview .statusBtn{padding:0 1.21rem 0 .86rem;gap:.9rem;min-width:15.7rem}
+.statusBtn svg.keyArt:first-child{width:3.24rem;height:3.24rem;color:#f3d59a}
+.statusBtn small,.placeBtn small,.dockmain small{font-size:.86rem;line-height:1.35;letter-spacing:.07em}
+.statusBtn b,.placeBtn b,.dockmain span{font-size:1.24rem;letter-spacing:.12em}
+.statusBtn svg:last-child{margin-left:auto}
+.statusBtn .rankBar{position:absolute;bottom:.18rem;height:.19rem;left:4.86rem;right:1.2rem;background:linear-gradient(90deg,var(--brass) var(--xp),#91a8bf80 var(--xp));mask:repeating-linear-gradient(115deg,black 0 .77rem,transparent .8rem .96rem)}
+.seaview .placeBtn{gap:.91rem;min-width:11.6rem}
+.placeBtn svg.keyArt:first-child{width:2.26rem;height:2.26rem;color:#225485}
+.placeBtn svg:last-child{margin-left:auto}
+.placeBtn:after{right:1rem;width:1.3rem}
+.seaview .hints{min-height:3.35rem;right:24.6rem;gap:.66rem;padding:0 1.4rem 0 1rem;font-weight:600;letter-spacing:.06em;font-size:1.12rem}
+.hints .keyArt{color:#315f94;width:1.8rem;height:1.8rem}
+.seaview .hints:after{right:.87rem;width:1.12rem}
+.seaview .dock .minibar{padding:0 .22rem;height:3.72rem;clip-path:none;isolation:isolate;background:none;box-shadow:none;backdrop-filter:none}
+.seaview .minibar:before{content:"";position:absolute;inset:0;background:var(--foil);clip-path:var(--bevel);z-index:-1;box-shadow:inset 0 -.16rem #7893b66b}
+.seaview .minibar button:is(:hover,:focus-visible):before{border-radius:0;clip-path:var(--bevel);font-size:1.1rem;animation:labelShow .2s var(--ease)}
+@keyframes labelShow{from{opacity:0;translate:0 .36rem}}
+.seaview .dock .minibar button svg{width:1.87rem;height:1.87rem}
+.seaview .dockmain{padding:0 1.66rem 0 1.18rem;gap:1rem;min-width:12.8rem}
+.dockmain span{text-align:left}.dockmain span small{display:block;color:#a8d6ff;font:600 .83rem/1.45 Consolas,monospace;letter-spacing:.25em}
+.dockmain svg.keyArt{width:2.57rem;height:2.57rem;color:#f5faff;stroke-width:1.4}
+.seaview .dockmain:before{color:#94d5fa;height:1.4rem;width:.37rem;right:.48rem;bottom:1.13rem;background:repeating-linear-gradient(#89caff 0 .13rem,transparent .13rem .31rem)}
+.seaview .dockmain.dot:after{background:#fc6658;inset:.39rem .5rem auto auto;width:.69rem;height:.69rem;opacity:1}
+.seaview .dockmain:hover,.seaview .statusBtn:hover{background:linear-gradient(115deg,#102647,#235eaa)}
+.seaview .dockmain:hover svg{transform:scale(1.08);color:var(--laser)}
+.hints:hover,.placeBtn:hover,.fund:hover{background-color:white}
+.seaview .scmd span{border-block:1px solid #fce9ac44;clip-path:var(--bevel);background:linear-gradient(90deg,transparent,#20355b86,transparent);font-size:1.15rem}
+.seaview .scmd span:before,.seaview .scmd span:after{background:linear-gradient(90deg,transparent,#fce7aa);box-shadow:.15rem .28rem #ffeab56b;transition:translate .25s}
+.scmd:hover span:before{translate:-.45rem 0}.scmd:hover span:after{translate:.45rem 0}
+/* Scene signals: pointer labels with a stem and an independent locator. */
+.seaview .mark{--bar:#245897;--plate:var(--foil);--text:#142e4c;--pad:#e0ecfa;--rim:white;gap:1.55rem;filter:drop-shadow(0 .16rem .23rem #09234873)}
+.seaview .mark.blue{--plate:linear-gradient(117deg,#174782 24%,#2368c1 86%);--text:white;--pad:#0b336b;--bar:#a4e8ff;--rim:#b6d4fa}
+.seaview .mark.gold{--plate:linear-gradient(116deg,#0c2242,#19395c 67%,#142e50);--text:#ffe9b5;--bar:#ffe09b;--pad:#081d37;--rim:#ffebba}
+.seaview .mark.pending{--bar:#566577;--pad:#bcc8d4;--text:#435263;--plate:linear-gradient(115deg,#d6dfe6fa,#e5eaf0eb);--rim:#f2f7fc}
+.seaview .mark span{position:relative;isolation:isolate;background:var(--rim);color:var(--text);border:0;box-shadow:none;border-radius:0;backdrop-filter:none;clip-path:var(--bevel);padding:.14rem .94rem .14rem .15rem;gap:.72rem;letter-spacing:.08em;min-height:3rem}
+.seaview .mark span:before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:inherit;background:var(--plate)}
+.mark em{position:relative;background:var(--pad);color:var(--bar);display:grid;place-items:center;width:2.88rem;height:2.77rem;clip-path:polygon(0 .53rem,.53rem 0,100% 0,100% 73%,75% 100%,0 100%)}
+.mark em svg{width:1.76rem;height:1.76rem;stroke-width:1.8}
+.mark span b{position:absolute;top:.32rem;right:.31rem;width:1.04rem;height:.24rem;color:var(--bar);background:var(--hatch)}
+.mark span:after{content:"";position:absolute;bottom:.12rem;left:3.1rem;right:.8rem;background:var(--bar);height:.13rem;transform-origin:left;scale:.28 1;transition:scale .27s var(--ease)}
+.mark:before{content:"";position:absolute;left:50%;bottom:1.48rem;width:.095rem;height:1.63rem;background:var(--rim);transition:height .24s}
+.mark:where(:hover,:focus-visible):before,.zone:hover+.mark:before{height:1.88rem}
+.mark:is(:hover,:focus-visible) span:after,.zone:hover+.mark span:after{scale:1}
+.seaview .mark:not(.pending,.gold):is(:hover,:focus-visible),.seaview .zone:hover+.mark:not(.gold){--plate:linear-gradient(112deg,#143869,#2375cb);--pad:#0a305c;--bar:#a7edff;--text:white}
+.seaview .mark:active span,.seaview .zone:active+.mark span{transform:translateY(.15rem) scale(.96);filter:brightness(1.22)}
+.seaview:not(.cityview) .mark.gold span{font-size:1.35rem;gap:.97rem;padding-right:1.44rem;min-height:3.84rem;letter-spacing:.16em;clip-path:polygon(0 1rem,1rem 0,100% 0,100% calc(100% - 1rem),calc(100% - 1rem) 100%,0 100%)}
+.seaview:not(.cityview) .mark.gold em{height:3.5rem;width:3.57rem;clip-path:polygon(0 .95rem,.95rem 0,100% 0,100% 78%,78% 100%,0 100%)}
+.seaview:not(.cityview) .mark.gold em svg{height:2.79rem;width:2.79rem;stroke-width:1.1}
+.seaview:not(.cityview) .mark.gold span:after{left:3.9rem;right:1.12rem}
+.mark.gold .balance{transform-origin:center;animation:orbitScan 16s linear infinite}
+@keyframes orbitScan{to{transform:rotate(360deg)}}
+.cityview .mark{gap:1.18rem}
+.cityview .mark:before{height:1.4rem}
+.cityview .mark.pending{gap:.93rem;filter:drop-shadow(0 .12rem .18rem #0b213f52)}
+.cityview .mark.pending span{min-height:2.34rem;font-size:1rem;padding-right:.78rem;gap:.5rem;opacity:.97}
+.cityview .mark.pending em{width:2.1rem;height:2.09rem}
+.cityview .mark.pending svg{width:1.27rem;height:1.27rem}
+.cityview .mark.pending span b{display:none}
+.cityview .mark.pending i{width:.47rem;height:.47rem;outline:none;background:#b5c0d2}
+.cityview .district{filter:drop-shadow(var(--depth));padding:.16rem;bottom:1.86rem}
+.district button{position:relative;padding:.77rem 1.25rem;border-radius:0;clip-path:var(--bevel);font-weight:600}
+.district .sel{background:var(--enamel);box-shadow:inset 0 -.2rem var(--laser)}
+@media(pointer:coarse){
+ .seaview .tools,.seaview .wallet{height:4.14rem}
+ .seaview .hints{right:26.4rem;min-height:4.1rem}
+ .seaview .dock .minibar{height:4.4rem}
+ .seaview .mark span{min-height:3.61rem}
+ .seaview .mark em{height:3.34rem;width:3.32rem}
+ .seaview .mark:not(.pending) em svg{height:2rem;width:2rem}
+ .cityview .district{bottom:8.15rem}
+ .cityview .mark.pending span{font-size:1.12rem}
+ .seaview :is(.statusBtn,.placeBtn,.dockmain){height:4.88rem}
+ .statusBtn b,.placeBtn b,.dockmain span{font-size:1.4rem}
+ .seaview .dockmain{min-width:13rem}
+}
+
+/* Windows: etched dividers, back key, isolated exit, and tactile commands */
+.console:not(.starGate){border-radius:0;clip-path:polygon(0 1.35rem,1.35rem 0,100% 0,100% calc(100% - 1.35rem),calc(100% - 1.35rem) 100%,0 100%)}
+.console:not(.starGate):before{background:linear-gradient(90deg,#1b416c 0 14%,#59afdf 14% 17%,#edbf72 17% 20%,#d8e4f2 20%);z-index:1}
+.console:not(.starGate) .chead{background:linear-gradient(109deg,#fff 0 32%,#f6faff 32.1%,white 70%);border-bottom:1px solid #a6bdd0}
+.console:not(.starGate) .chead:after{right:1.9rem;bottom:.53rem;color:#627fa3;height:.32rem;width:2.45rem}
+.console.starGate .chead:after{display:none}
+.chead h2{display:flex;align-items:center;gap:1rem}
+.console:not(.starGate) .chead h2:before{content:"";height:1.68rem;flex:none;width:.52rem;transform:skew(-16deg);background:linear-gradient(to bottom,#22436a 67%,transparent 68% 76%,#daab5b 77%)}
+.chead small{font-weight:600}
+.console .sq{position:relative;clip-path:var(--bevel);border:0;background:#dae6f1;color:#193854;border-radius:0}
+.console .sq[data-id=uiExit]{clip-path:polygon(0 0,100% 0,100% 75%,75% 100%,0 100%);background:var(--enamel);color:#fff}
+.console .sq[data-id=uiExit]:hover{background:#aa4a44}
+.console .sq[data-id=uiBack]:hover{background:#c5e2fc}
+.console .sq svg{transition:transform .22s var(--ease);width:1.65rem;height:1.65rem}
+.console .sq[data-id=uiBack]:hover svg{transform:translateX(-.22rem)}
+.console .sq[data-id=uiExit]:hover svg{transform:rotate(90deg)}
+.console.starGate .sq{background:#ffffff19;box-shadow:inset 0 0 0 1px #ffe1ad88;color:#ffebbb}
+.console .lightbtn,.quickpick button,.console .ua,.console .talk{position:relative;border-radius:0;clip-path:var(--bevel)}
+.console .lightbtn,.quickpick button:not(.active){box-shadow:inset .22rem 0 #87a4c3,inset 0 -.13rem #dfe7ef}
+.console .lightbtn:hover,.quickpick button:not(.active):hover{background:#e5f2ff;color:#134e8c}
+.console .ua{gap:1.06rem;background:var(--enamel);box-shadow:inset 0 .11rem #4575a4,inset 0 -.14rem #0c2443;letter-spacing:.055em}
+.console .ua svg.keyArt{width:1.66rem;height:1.66rem;color:#92dafa}
+.console .ua:before,.ubar button:before{position:absolute;content:"";bottom:0;left:0;right:.54rem;height:.21rem;background:var(--laser);scale:.22 1;transform-origin:left;transition:scale .24s ease-out}
+.console .ua:is(:hover,:focus-visible){background:#205b9c;color:white}
+.console .ua:is(:hover,:focus-visible,:active):before,.ubar button:is(:hover,:focus-visible):before,.ubar button.selected:before{scale:1}
+.console .ua:is(:hover,:focus-visible) svg.keyArt{color:#fff;transform:translateX(.27rem)}
+.console .ua:is([data-id=stamp],[data-id^="reward:"],[data-id^="pay:"],[data-id=gift]){background:linear-gradient(105deg,#ffdfa2,#ffedbf 78%,#fbd38d 78.5%);box-shadow:inset 0 .1rem #ffeabc,inset 0 -.16rem #c79654;color:#4b3316}
+.console .ua:is([data-id=stamp],[data-id^="reward:"],[data-id^="pay:"],[data-id=gift]) svg{color:#8d531d}
+.console .ua:is([data-id=stamp],[data-id^="reward:"],[data-id^="pay:"],[data-id=gift]):before{background:#a26a29}
+.starGate .portalFoot .ua{background:#ffe5ac;color:#132f52;box-shadow:inset 0 -.13rem #d7ab71}
+.starGate .portalFoot .lightbtn{box-shadow:inset .17rem 0 #e6c086}
+.starGate .portalFoot .lightbtn:hover{background:#ffffff14;color:white}
+.ubar button{padding:.79rem 1.27rem}
+.ubar button:before{scale:0 1;right:0;background:#419ad5}
+.ubar button.selected{border:0;background:var(--enamel)}
+.ubar button.selected:before{background:#7be3ff}
+.console .cline{border-radius:0;border-left:.21rem solid #bbcddd;transition:border-color .18s}
+.cline:has(.ua:hover){border-left-color:#2f80cf}
+.cline .csign{background:linear-gradient(145deg,#e8f1fa,#d4e3f2);color:#264f7e}
+.console .talk{clip-path:polygon(0 0,100% 0,100% 73%,calc(100% - .78rem) 100%,0 100%);border-radius:2rem 0 0 2rem}
+/* Addressable tiles */
+.tiles{counter-reset:port}
+.tiles button{counter-increment:port;position:relative;overflow:hidden;border-radius:0;clip-path:var(--bevel);border:1px solid #bccedf}
+.tiles button:before{content:counter(port,decimal-leading-zero);position:absolute;top:.54rem;left:.75rem;letter-spacing:.08em;font:600 .83rem Consolas,monospace;color:#577594;line-height:1}
+.console[data-page=desk] .tiles button,.console[data-page=rooms] .tiles button{
+ background:linear-gradient(135deg,#ecf6ff 0 .69rem,transparent .7rem),linear-gradient(125deg,transparent 81%,#bfd5ee4a 81.3%),
+ linear-gradient(90deg,#69add8 0 20%,#c0d2e2 20%) left bottom/100% .2rem no-repeat,linear-gradient(#fff,#eff6fb);box-shadow:none
+}
+.tiles button svg{height:2.62rem;width:2.62rem;stroke-width:1.5}
+.tiles button:after{inset:.48rem .56rem auto auto;opacity:1;width:1.3rem;height:.26rem;background:var(--hatch);color:#92adcb}
+.console .tiles button:is(:hover,:focus-visible),.console[data-page=desk] .tiles button:active{background:linear-gradient(117deg,#102949,#254c72 75%,#193959 75%);border-color:#2c5d96;color:white;box-shadow:inset 0 -.22rem var(--laser)}
+.tiles button:is(:hover,:focus-visible,:active) svg,.tiles button:is(:hover,:focus-visible):before{color:#9eeaff}
+.console .pc .phone,.seaview .phone{border-radius:1.45rem;box-shadow:0 0 0 .09rem #9daec7,inset 0 0 0 .16rem #fff,0 .38rem 0 #172d4b,0 .8rem 1.85rem #0e1e3b4d}
+.phone .apps button{border-radius:.22rem;clip-path:var(--bevel)}
+.phone .apps button:not(.empty):before{position:absolute;content:"";top:.32rem;left:.46rem;width:1.3rem;height:.16rem;background:currentColor;opacity:.5;transition:width .18s}
+.phone .apps button:not(.empty):hover:before{width:50%}
+.phone .apps button.navApp{background:linear-gradient(120deg,#14385e,#215fa4);color:white;box-shadow:inset 0 -.2rem #69daff}
+.phone .apps button.navApp svg{color:#a1edff}
+.phone .apps button.navApp:hover svg{transform:rotate(42deg)}
+.phone .apps button.empty{clip-path:none;background:#dbe6f255}
+.phone .apps button.empty:hover{color:#235591;background:#f7fdff}
+.phone h3 button{background:#dde8f3;clip-path:var(--bevel)}
+.phone h3 button:hover{background:#c0d8ec}
+.phone .apps button svg{transition:transform .32s var(--ease)}
+/* Loadout plates & active rails */
+.console :is(.part,.slots>*,.gcard){border-radius:0;clip-path:var(--bevel)}
+.part{position:relative;border-left:.23rem solid #9fb6ce}
+.part svg:first-child{color:#306190;width:1.8rem;height:1.8rem}
+.part.worn,.part:hover{border-left-color:#236bb3;background:#e3f0fc}
+.part.worn span{color:#1654a0;font-weight:bold}
+.console .slots .filled svg.engraved,.tiles .engraved{fill:none;stroke-width:1.75}
+.console .slots .filled svg.engraved{width:2.34rem;height:2.34rem;color:#2a527c}
+.console[data-page=status] .slots.skills button.filled{background:linear-gradient(120deg,#eef8ff,#d2e6f6);border-color:#9ebbd8;box-shadow:inset 0 -.2rem #4f91c8}
+.console[data-page=status] .slots.bag button.filled{box-shadow:inset 0 -.18rem #cb9c58}
+.console[data-page=status] .slots button.filled:hover{border-color:#356c9a;box-shadow:inset 0 -.31rem #286dc7}
+.console[data-page=status] .slots button.held{background:#ffe8a8}
+.console .held:before{content:'✓';position:absolute;top:0;right:0;background:#183a62;color:white;font-size:.86rem;width:1.29rem}
+.slots button{position:relative}
+.slots button:not(.filled):hover{background:#d7eafe;color:#134d94}
+.gcard.isOn{box-shadow:inset 0 -.24rem #287dcf}
+.console :is(.ua,.lightbtn,.part,.sq,.quickpick button,.tiles button,.apps button,.gcard,.slots button,.ubar button):focus-visible,.seaview :is(.identity,.statusBtn,.placeBtn,.hints,.dockmain,.apps button,.district button):focus-visible{outline:.19rem solid #3ca9fb;outline-offset:-.29rem}
+@media(pointer:coarse){
+ .console .sq{height:3.85rem;width:3.85rem}
+ .console :is(.ua,.lightbtn){min-height:3.7rem}
+ .console .ubar button{padding:.85rem 1.14rem}
+ .console .tiles button{font-size:1.28rem}
+ .console .tiles button:before{font-size:.94rem}
+ .console .pc .phone .apps button{font-size:1.04rem}
+ .console .hands button{font-size:1.08rem}
+}
+
+/* Instrument rails respond only while a header control is in use. */
+.hudTrack{position:absolute;left:0;top:0;width:100%;height:4.4rem;pointer-events:none;stroke:#25497098;stroke-width:1;fill:none;z-index:-1;filter:drop-shadow(0 1px 0 #fff9)}
+.hudTrack .strip{stroke-width:2.8;stroke:#365575}
+.hudTrack .chip{fill:#ffe6ae;stroke:#526480}
+.hudTrack .pulse{opacity:0;stroke:#fff;stroke-width:2.45;stroke-dasharray:18 110}
+header:has(button:is(:hover,:focus-visible,:active)) .pulse{opacity:1;animation:pulseLine 1.18s linear infinite}
+@keyframes pulseLine{from{stroke-dashoffset:20}to{stroke-dashoffset:-108}}
+.seaview .mark.gold:after{content:"";position:absolute;bottom:-.4rem;width:2.58rem;height:2.58rem;pointer-events:none;opacity:.8;background:repeating-conic-gradient(from -16deg,#fff2c0 0deg 32deg,transparent 32deg 90deg);mask:radial-gradient(closest-side,transparent 80%,#000 82% 92%,transparent 96%);transition:rotate .45s var(--ease),scale .28s}
+.mark.gold:is(:hover,:focus-visible):after,.zone:hover+.mark.gold:after{rotate:135deg;scale:1.28}
+.seaview .mark.gold:active:after,.zone:active+.mark.gold:after{scale:.68}
+.seaview .dockmain.dot:after{border-radius:50%}
+.seaview .hints{clip-path:polygon(0 0,100% 0,calc(100% - .69rem) 50%,100% 100%,0 100%);border-left:.26rem solid #254777;padding-right:1.75rem}
+.seaview .hints:after{display:none}
+.seaview .hints:hover{background:#fff2d6;color:#67421e;border-left-color:#cf9245}
+.seaview .hints:hover svg{rotate:-9deg}
+.seaview .tools button:hover,.seaview .tools button:focus-visible,.seaview .minibar button:hover{box-shadow:inset 0 -.21rem #5db4ed}
+.seaview .tools button:active,.seaview .minibar button:active{box-shadow:inset 0 .18rem .26rem #38506940}
+.seaview .tools .rate i{height:.29rem}
+.seaview .tools button[data-id=prefs] svg{width:1.79rem}
+.seaview .tools [data-id=pause] svg{stroke-width:3.1}
+.still *:before,.still *:after{animation:none!important;transition:none!important}

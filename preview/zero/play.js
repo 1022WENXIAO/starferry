@@ -4,7 +4,7 @@ const weapons={'折光刃':'持械 · 单手','星轨弓':'远程 · 双手','�
 const skills=['洞察','交涉','追踪','护盾','急救','破译','隐匿','格挡','闪避','采集','校准','共鸣','分析','凝神']
 const attrNames=['学识','洞察','共情','敏捷','力量'],specNames=['探索','交涉','战斗']
 const inv=()=>state.bag
-const cargo=(t,g)=>'<b>'+icon(g)+'</b><span>'+t+'</span>'
+const cargo=(t,g)=>'<b>'+glyphFor(t,g)+'</b><span>'+t+'</span>'
 const cash=()=>assets().map(([g,t,n])=>t+' '+n).join('　/　')
 const plain=(title,code,body,badge='')=>shell(title,code,body,badge,'mid')
 const line=(title,sub,id,label,g='star')=>[g,title,sub,id,label]
@@ -21,9 +21,9 @@ function character(a,i){
  const left=level()+2-state.attrs.reduce((a,b)=>a+b,0)
  return shell(user()+' · '+rank(),'02 / 属性','<div class="sheetrow">'+portrait+'<div><h3>Lv. '+level()+'　'+rank()+'</h3><p>升级经验 '+((state.xp+(films().xp||0))%100)+' / 100　·　可分配 '+left+' 点</p>'+list(attrNames.map((t,k)=>line(t,'基础 '+([5,6,5,4,4][k]+(films().bonus?.[k]||0))+'　+ '+state.attrs[k],left?'add:'+k:null,'加点')))+ '</div><div><h3>技能专精</h3><p>每次使用 5 技巧值提升 10 经验</p>'+list(specNames.map((t,k)=>line(t,'经验 '+state.spec[k],'train:'+k,'兑换','medal')))+'<p>已携带 '+state.skills.filter(v=>v!=null).length+' 项技能　·　行囊 '+inv().length+'/10</p></div></div>',tabs)
  }
- const slots=areas.map((t,k)=>btn('fit:'+k,gearIcon(glyphs[k])+'<b>'+t+'</b><span>'+ (equipList().filter(g=>g[1]===t).map(g=>g[3]).join('、')||'未穿戴')+'</span>'+icon('go'),'part')).join('')
+ const slots=areas.map((t,k)=>btn('fit:'+k,gearIcon(glyphs[k])+'<b>'+t+'</b><span>'+ (equipList().filter(g=>g[1]===t).map(g=>g[3]).join('、')||'未穿戴')+'</span>'+icon('go'),'part'+(equipList().some(g=>g[1]===t)?' worn':''))).join('')
  const hands=state.hands.map((t,k)=>btn('hand:'+k,['左手','右手'][k]+' · '+(t||'赤手'),'lightbtn')).join('')
- const grid=(len,key,items,cls)=>'<div class="slots '+cls+'">'+Array.from({length:len},(_,j)=>items[j]?btn(key+':'+j,cargo(items[j],key==='skill'?'star':weapons[items[j]]?'ring':'core'),'filled'):key==='skill'?btn('skill:'+j,icon('plus')):'<div></div>').join('')+'</div>'
+ const grid=(len,key,items,cls)=>'<div class="slots '+cls+'">'+Array.from({length:len},(_,j)=>items[j]?btn(key+':'+j,cargo(items[j],key==='skill'?'star':weapons[items[j]]?'ring':'core'),'filled'+(key==='item'&&state.hands.includes(items[j])&&items.indexOf(items[j])===j?' held':'')):key==='skill'?btn('skill:'+j,icon('plus')):'<div></div>').join('')+'</div>'
  return shell(user()+' · '+rank(),'01 / 状态','<div class="load"><div><small>装备 · 配饰　/　07</small>'+slots+'<div class="hands">'+hands+'</div></div>'+portrait+'<div><small>技能卡　/　14</small>'+grid(14,'skill',state.skills.map(k=>skills[k]),'skills')+'<small>随身行囊　/　'+inv().length+' OF 10</small>'+grid(10,'item',inv(),'bag')+'<p>武器保留在行囊中，双手武器同时占用左右手。</p>'+btn('vault','整理仓库　'+icon('go'),'lightbtn')+'</div></div>',tabs,'wide')
 }
 function systemPage(a,i,m){
